@@ -1,4 +1,4 @@
-# X Candy — V0.5 Inventory & Interface
+# X Candy — V0.6 Sugar City
 
 Single-player, browser-based third-person candy world. Existing V0.2.1 art, player movement, collision geometry, camera and quality settings are retained. V0.3 adds free exploration, a timed obstacle course, a three-platform jumping challenge, an ordered movement course, eight collectible crystals and personal best times. All four challenges track active gameplay time (frame gaps are capped at 0.25 seconds). Records are local to the browser and saved using localStorage where available.
 
@@ -22,3 +22,6 @@ Enter Free Explore to access the item garden near the spawn and three candy ches
 
 ## V0.5 Inventory & Interface
 In Free Explore, Tab opens inventory, M opens the full schematic map, Esc or Close returns to play. Drag slots to swap or merge up to three identical items; the Move / swap button offers click-based organization. Q or Drop one places a recoverable item on clear ground (limited to 30 temporary drops). E collects it again. New original SVG icons and the seven rarity labels: Sugar-Dusted, Glazed, Crystalline, Enchanted, Royal, Sugarcharged, X-Class. Rarity colors are consistent across inventory and hotbar. Maps show terrain, paths, scenery and your position only — no collectible or chest markers. Maps and inventory are restricted to Free Explore to preserve timed challenge rules; movement and effect timers pause while either overlay is open. All original abilities, training records and graphics remain. Browser FPS and UI still require live testing.
+
+## V0.6 Sugar City
+From Free Explore, click Sugar City to visit a separate 60 × 60 prototype district. Four open-door candy shops, exterior rooftop steps, streets, sidewalks, a fountain and candy trees. Jump on the steps to reach roofs. The city uses the existing movement/collision system, candy powers, inventory and graphics settings; traveling resets temporary items, meters and player position, not saved records. Return to training or click Training to go back. Timed challenges remain in their original world. The map shows local geography and player only; tree markers are green in both districts, no loot markers. This is not yet the complete Candy Island. Live browser/FPS testing required.
