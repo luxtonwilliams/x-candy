@@ -1,4 +1,4 @@
-# X Candy — V0.3 Training Grounds
+# X Candy — V0.4 Candy Powers & Items
 
 Single-player, browser-based third-person candy world. Existing V0.2.1 art, player movement, collision geometry, camera and quality settings are retained. V0.3 adds free exploration, a timed obstacle course, a three-platform jumping challenge, an ordered movement course, eight collectible crystals and personal best times. All four challenges track active gameplay time (frame gaps are capped at 0.25 seconds). Records are local to the browser and saved using localStorage where available.
 
@@ -12,7 +12,10 @@ WASD move, Shift sprint, Space jump, arrow keys orbit camera, click canvas for m
 - index.html, style.css: entry point and interface
 - main.js: input, camera, rendering and integration
 - training.js: challenges, markers and local best times
-- world.js, movement.js: unchanged V0.2.1 scene and original physics
+- world.js: unchanged V0.2.1 scene; movement.js: original physics with optional Free Explore speed multiplier
 
 ## Scope
-60 × 60 test field; not full Candy Island. No new movement abilities yet. Browser rendering and Chromebook FPS require a live playtest.
+60 × 60 test field; not full Candy Island. Timed challenges retain the original movement rules. Browser rendering and Chromebook FPS require a live playtest.
+
+## V0.4 Candy Powers & Items
+Enter Free Explore to access the item garden near the spawn and three candy chests around the field. E collects or opens nearby objects; 1–6 selects a slot; F uses the selected item; Q clears its slot. The cyan practice station near spawn sets recovery meters to 50/100 so you can test recovery items; an active Bubble Gum aura blocks this practice change. Gummy Bites restore 25 health, Fizz Juice restores 25 shield, Chocolate Bar restores up to 50 each. Sugar Boost lasts six seconds, Bubble Gum eight seconds, Jelly Pad gives a single higher jump, and X Orb moves to a clear nearby ground position. Chests award one randomized item; restart refills the item garden and resets the temporary inventory. Items are intentionally disabled during timed challenges to keep existing records comparable. The six-slot interface is preliminary; the full inventory UI is planned for V0.5. No combat or real-world item analogues. V0.4 keeps the V0.2.1 world unchanged; only an optional speed multiplier is added to movement. Online assets still require the Babylon.js CDN.

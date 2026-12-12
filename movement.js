@@ -9,7 +9,7 @@
   const len=Math.hypot(f,s)||1; const dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)/len,dz=(Math.cos(yaw)*f-Math.sin(yaw)*s)/len;
   p.moving=!!(f||s);p.sprinting=p.moving&&!!input.sprint;
   if(p.moving)p.heading=Math.atan2(dx,dz);
-  const speed=p.sprinting?7.7:4.6;
+  const speed=(p.sprinting?7.7:4.6)*clamp(Number.isFinite(input.speedScale)?input.speedScale:1,1,1.35);
   const blocked=(x,z)=>boxes.some(b=>overlap(x,z,b)&&p.y<b.top-.015&&p.y+H>b.bottom+.015);
   const nx=clamp(p.x+dx*speed*dt,-LIMIT,LIMIT); if(!blocked(nx,p.z))p.x=nx;
   const nz=clamp(p.z+dz*speed*dt,-LIMIT,LIMIT); if(!blocked(p.x,nz))p.z=nz;
