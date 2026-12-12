@@ -1,27 +1,49 @@
-/* Procedural original artwork: no downloaded models or textures. */
+/* X Candy V0.2: original procedural art. All solid volumes match V0.1. */
 window.XCandyWorld=function(B,scene){
- const V=B.Vector3, C=B.Color3, meshes=[],boxes=[];
- const mat=(name,hex)=>{const m=new B.StandardMaterial(name,scene);m.diffuseColor=C.FromHexString(hex);m.specularColor=new C(.13,.13,.13);return m;};
- const grass=mat('mint','#91d6ae'),path=mat('path','#f9d9ae'),pink=mat('pink','#ff75bc'),cyan=mat('cyan','#59dce9'),purple=mat('purple','#a978e0'),cream=mat('cream','#fff0dc'),choc=mat('chocolate','#986046'),green=mat('green','#68cba2'),gold=mat('gold','#f8ce73'),dark=mat('dark','#46315d');
+ const V=B.Vector3,C=B.Color3,meshes=[],boxes=[];
+ const mat=(name,hex,shine=.12)=>{const m=new B.StandardMaterial(name,scene);m.diffuseColor=C.FromHexString(hex);m.specularColor=new C(shine,shine,shine);return m;};
+ const grass=mat('mint','#92d9b3'),path=mat('wafer path','#f9d9ae'),pink=mat('pink','#ff75bc',.23),cyan=mat('cyan','#59dce9',.23),purple=mat('purple','#a978e0',.23),cream=mat('cream','#fff0dc'),choc=mat('chocolate','#986046'),green=mat('green','#68cba2'),gold=mat('gold','#f8ce73'),dark=mat('dark','#46315d'),white=mat('white','#fffaff'),berry=mat('berry','#c53c8b'),mint=mat('mint detail','#d2f4dd');
  const put=(m,x,y,z,material,shadow=true)=>{m.position.set(x,y,z);m.material=material;if(shadow)meshes.push(m);return m;};
- const cube=(name,x,y,z,w,h,d,m,solid=false)=>{const mesh=put(B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene),x,y,z,m);if(solid)boxes.push({x,z,w,d,bottom:y-h/2,top:y+h/2});return mesh;};
- const cyl=(name,x,y,z,h,d,m,tess=12,top=d)=>put(B.MeshBuilder.CreateCylinder(name,{height:h,diameterBottom:d,diameterTop:top,tessellation:tess},scene),x,y,z,m);
- const ball=(name,x,y,z,d,m)=>put(B.MeshBuilder.CreateSphere(name,{diameter:d,segments:8},scene),x,y,z,m);
+ const cube=(name,x,y,z,w,h,d,m,solid=false,shadow=true)=>{const mesh=put(B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene),x,y,z,m,shadow);if(solid)boxes.push({x,z,w,d,bottom:y-h/2,top:y+h/2});return mesh;};
+ const cyl=(name,x,y,z,h,d,m,tess=12,top=d,shadow=true)=>put(B.MeshBuilder.CreateCylinder(name,{height:h,diameterBottom:d,diameterTop:top,tessellation:tess},scene),x,y,z,m,shadow);
+ const ball=(name,x,y,z,d,m,shadow=true)=>put(B.MeshBuilder.CreateSphere(name,{diameter:d,segments:8},scene),x,y,z,m,shadow);
  const ground=put(B.MeshBuilder.CreateGround('ground',{width:60,height:60},scene),0,0,0,grass,false);ground.receiveShadows=true;
- cube('path',0,.012,0,5,.024,46,path);cube('cross path',0,.014,5,44,.028,4,path);
- // Low platforms and chunky candy obstacles, with simple collision volumes.
- for(const [x,z,w,h,d,m] of [[-7,0,3,.65,3,pink],[-7,5,3,1.15,3,purple],[-7,10,3,1.65,3,cyan],[8,3,4,1,3,choc],[8,9,4,1.5,4,gold],[0,16,5,.7,3,purple],[13,-6,4,2.3,3,choc],[-14,-6,3,2,4,pink]]){const b=cube('candy block',x,h/2,z,w,h,d,m,true);b.receiveShadows=true;cube('icing',x,h+.035,z,w+.04,.07,d+.04,cream);}
- // Candy trees and lollipops. Trunks have simple solid collision volumes.
- for(let i=0;i<22;i++){const a=i*2.39996,r=19+(i%4)*1.5,x=Math.cos(a)*r,z=Math.sin(a)*r;const h=2.4+(i%3)*.35;const m=[pink,cyan,purple,gold,green][i%5];cyl('candy trunk',x,h/2,z,h,.62,cream,8);boxes.push({x,z,w:.62,d:.62,bottom:0,top:h});if(i%2){const lol=cyl('lollipop',x,h+.95,z,.42,2.55,m,16);lol.rotation.x=Math.PI/2;const stripe=cyl('lollipop center',x,h+.95,z-.24,.06,1.35,cream,16);stripe.rotation.x=Math.PI/2;}else{const tree=ball('gummy crown',x,h+.9,z,2.6,m);tree.scaling.y=1.25;}}
- // Small Sector X-inspired marker at the edge, just scenery for this version.
+ cube('path',0,.012,0,5,.024,46,path,false,false);cube('cross path',0,.014,5,44,.028,4,path,false,false);
+ // Flat wafer path borders and colorful inlays. No new collision surfaces.
+ for(let i=-20;i<=20;i+=4){for(const s of [-1,1]){cube('wafer edge',s*2.36,.029,i,.15,.025,2.5,cream,false,false);if(Math.abs(i-5)>3)cube('path inlay',s*1.35,.031,i,.25,.02,.25,i%8===0?pink:cyan,false,false);}}
+ // Original platforms, same geometry and collision boxes.
+ for(const [x,z,w,h,d,m] of [[-7,0,3,.65,3,pink],[-7,5,3,1.15,3,purple],[-7,10,3,1.65,3,cyan],[8,3,4,1,3,choc],[8,9,4,1.5,4,gold],[0,16,5,.7,3,purple],[13,-6,4,2.3,3,choc],[-14,-6,3,2,4,pink]]){
+  const b=cube('candy block',x,h/2,z,w,h,d,m,true);b.receiveShadows=true;cube('icing',x,h+.035,z,w+.04,.07,d+.04,cream);
+  for(let j=-1;j<=1;j++){cube('icing stripe',x+j*w/4,h*.63,z-d/2-.012,w*.12,h*.15,.025,j===0?white:cream,false,false);}
+ }
+ // Original tree positions/trunk collision; improved candy crowns and wafer rings.
+ for(let i=0;i<22;i++){const a=i*2.39996,r=19+(i%4)*1.5,x=Math.cos(a)*r,z=Math.sin(a)*r;const h=2.4+(i%3)*.35;const m=[pink,cyan,purple,gold,green][i%5];cyl('candy trunk',x,h/2,z,h,.62,cream,8);boxes.push({x,z,w:.62,d:.62,bottom:0,top:h});
+  for(let j=1;j<4;j++)cyl('trunk stripe',x,h*j/4,z,.13,.625,m,8,.625,false);
+  if(i%2){const lol=cyl('lollipop',x,h+.95,z,.42,2.55,m,20);lol.rotation.x=Math.PI/2;
+   for(const s of [-1,1]){const stripe=cyl('lollipop center',x,h+.95,z+s*.24,.06,1.55,cream,18);stripe.rotation.x=Math.PI/2;const dot=cyl('lollipop heart',x,h+.95,z+s*.28,.035,.77,m,14);dot.rotation.x=Math.PI/2;}
+  }else{const tree=ball('gummy crown',x,h+.9,z,2.6,m);tree.scaling.y=1.25;const tip=ball('gummy highlight',x-.45,h+1.6,z-.55,.65,cream,false);tip.scaling.set(1.1,.7,.45);}
+ }
+ // Sector X landmark and non-solid luminous details.
  cube('marker base',18,.25,16,4,.5,4,dark,true);const crystal=put(B.MeshBuilder.CreatePolyhedron('X crystal',{type:1,size:1.5},scene),18,2,16,cyan);crystal.scaling.y=1.4;
- // Decorative perimeter mountains, safely beyond the playable boundary.
- for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*39,z=Math.sin(a)*39;const h=7+(i%3)*2;cyl('mountain',x,h/2-1,z,h,13,[purple,pink,choc][i%3],5,0);}
- // Original placeholder character, built from low-poly shapes.
- const avatar=new B.TransformNode('avatar',scene),limbs=[];
- function part(name,x,y,z,w,h,d,m,round=false,parent=avatar){let mesh=round?B.MeshBuilder.CreateSphere(name,{diameter:1,segments:10},scene):B.MeshBuilder.CreateBox(name,{size:1},scene);mesh.parent=parent;mesh.position.set(x,y,z);mesh.scaling.set(w,h,d);mesh.material=m;meshes.push(mesh);return mesh;}
- const skin=mat('skin','#eab99c'),hood=mat('hood','#ef60af'),pants=mat('pants','#49335f');
- part('body',0,1.05,0,.69,.72,.42,hood,true);part('head',0,1.65,0,.62,.64,.59,skin,true);part('hair',0,1.87,-.03,.65,.25,.62,purple,true);part('eye L',-.11,1.68,.277,.055,.08,.035,dark,true);part('eye R',.11,1.68,.277,.055,.08,.035,dark,true);part('backpack',0,1.12,-.29,.46,.49,.22,cyan,true);
- for(const side of [-1,1]){const arm=new B.TransformNode('arm',scene);arm.parent=avatar;arm.position.set(side*.42,1.35,0);part('sleeve',0,-.23,0,.20,.47,.20,hood,true,arm);part('hand',0,-.49,0,.19,.2,.19,skin,true,arm);const leg=new B.TransformNode('leg',scene);leg.parent=avatar;leg.position.set(side*.19,.78,0);part('leg',0,-.32,0,.27,.64,.28,pants,true,leg);part('shoe',0,-.65,.07,.29,.22,.43,cyan,true,leg);limbs.push({side,arm,leg});}
- return {avatar,limbs,boxes,meshes,crystal};
+ const glow=mat('crystal light','#39d9ed');glow.emissiveColor=C.FromHexString('#227f91');crystal.material=glow;
+ for(let j=0;j<4;j++){const a=j*Math.PI/2;cube('marker light',18+Math.cos(a)*1.5,.515,16+Math.sin(a)*1.5,.45,.03,.45,glow,false,false);}
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*39,z=Math.sin(a)*39;const h=7+(i%3)*2;cyl('mountain',x,h/2-1,z,h,13,[purple,pink,choc][i%3],5,0);cyl('mountain frosting',x,h*.75-1,z,h*.5,6.5,cream,5,0,false);}
+ // Stylized sky clouds beyond the player boundary.
+ for(let i=0;i<5;i++){const a=i*1.27;for(let j=0;j<3;j++){const cloud=ball('sky puff',Math.cos(a)*45+j*2,13+(i%2)*3,Math.sin(a)*45,4.5,white,false);cloud.scaling.set(1.5,.55,1);}}
+ // Original Sugar Runner character: articulated rig, hoodie, backpack and sneakers.
+ const avatar=new B.TransformNode('avatar',scene),rig=new B.TransformNode('animation rig',scene);rig.parent=avatar;
+ const skin=mat('skin','#eab99c'),hood=mat('hood','#ef60af'),pants=mat('pants','#49335f'),hair=mat('hair','#7750bb');
+ function joint(name,x,y,z,parent=rig){const t=new B.TransformNode(name,scene);t.parent=parent;t.position.set(x,y,z);return t;}
+ function part(name,x,y,z,w,h,d,m,round=false,parent=rig){let mesh=round?B.MeshBuilder.CreateSphere(name,{diameter:1,segments:10},scene):B.MeshBuilder.CreateBox(name,{size:1},scene);mesh.parent=parent;mesh.position.set(x,y,z);mesh.scaling.set(w,h,d);mesh.material=m;meshes.push(mesh);return mesh;}
+ const torso=joint('torso',0,.79,0);part('hoodie',0,.28,0,.69,.68,.43,hood,true,torso);part('waistband',0,.035,0,.53,.15,.37,berry,true,torso);part('hood',0,.56,-.13,.48,.36,.38,berry,true,torso);
+ const head=joint('head pivot',0,.72,0,torso);part('face',0,.15,0,.59,.58,.56,skin,true,head);part('hair cap',0,.35,-.04,.61,.27,.58,hair,true,head);const fringe=part('fringe',-.12,.30,.22,.35,.15,.14,hair,true,head);fringe.rotation.z=.28;
+ for(const s of [-1,1]){part('eye',s*.11,.16,.268,.055,.075,.035,dark,true,head);part('eye shine',s*.11+.01,.18,.284,.018,.018,.013,white,true,head);part('ear',s*.29,.14,0,.12,.19,.13,skin,true,head);}
+ part('smile',0,.055,.276,.12,.025,.015,berry,true,head);
+ part('backpack',0,.31,-.32,.49,.53,.24,dark,true,torso);part('backpack panel',0,.31,-.43,.37,.40,.09,cyan,true,torso);part('backpack badge',0,.35,-.48,.12,.12,.035,pink,true,torso);
+ for(const s of [-1,1]){part('strap',s*.19,.32,.2,.065,.38,.045,dark,true,torso);part('drawstring',s*.065,.4,.216,.025,.18,.03,cream,true,torso);}
+ const badge1=part('X badge',0,.22,.22,.045,.16,.025,cream,false,torso);badge1.rotation.z=.65;const badge2=part('X badge',0,.22,.22,.045,.16,.025,cream,false,torso);badge2.rotation.z=-.65;
+ const limbs=[];
+ for(const side of [-1,1]){const arm=joint('shoulder',side*.39,.54,0,torso);part('upper sleeve',0,-.12,0,.21,.29,.21,hood,true,arm);const elbow=joint('elbow',0,-.25,0,arm);part('forearm',0,-.11,0,.18,.26,.19,hood,true,elbow);part('cuff',0,-.21,0,.19,.085,.19,berry,true,elbow);part('hand',0,-.29,0,.18,.17,.18,skin,true,elbow);
+  const leg=joint('hip',side*.17,.78,0);part('thigh',0,-.17,0,.27,.37,.28,pants,true,leg);const knee=joint('knee',0,-.34,0,leg);part('shin',0,-.17,0,.23,.36,.24,pants,true,knee);part('shoe',0,-.30,.075,.28,.17,.41,cyan,true,knee);part('sole',0,-.371,.075,.29,.065,.42,white,true,knee);part('shoe stripe',0,-.255,.155,.2,.045,.08,cream,true,knee);limbs.push({side,arm,elbow,leg,knee});}
+ return {avatar,rig,torso,head,limbs,boxes,meshes,crystal};
 };
