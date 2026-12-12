@@ -25,3 +25,6 @@ In Free Explore, Tab opens inventory, M opens the full schematic map, Esc or Clo
 
 ## V0.6 Sugar City
 From Free Explore, click Sugar City to visit a separate 60 × 60 prototype district. Four open-door candy shops, exterior rooftop steps, streets, sidewalks, a fountain and candy trees. Jump on the steps to reach roofs. The city uses the existing movement/collision system, candy powers, inventory and graphics settings; traveling resets temporary items, meters and player position, not saved records. Return to training or click Training to go back. Timed challenges remain in their original world. The map shows local geography and player only; tree markers are green in both districts, no loot markers. This is not yet the complete Candy Island. Live browser/FPS testing required.
+
+## V0.6.1 — Sugar City makeover
+Distinct storefronts, four roof heights, interior counters, cafe patio, plaza fountain, street furniture, textured paths and distant frosted peaks. Existing physics and training code are unchanged. New cabinet, table, lamp and bench collision volumes are included. The city is still a 60×60 district; training records, candy powers and six-slot inventory retain existing behavior. Static scenery batches by material and shadow status where supported. Actual FPS requires a device playtest.
