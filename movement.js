@@ -13,10 +13,11 @@
   const speed=(p.sprinting?7.7:4.6)*clamp(Number.isFinite(input.speedScale)?input.speedScale:1,1,1.35);
   const blocked=(x,z)=>boxes.some(b=>overlap(x,z,b)&&p.y<b.top-.015&&p.y+H>b.bottom+.015);
   // The island river and coast use the visible water surface. Only active in island terrain.
-  const waterAt=(x,z)=>terrain&&ground(x,z)<-.55&&((Math.abs(x-100)<7.1&&Math.abs(z)<475)||Math.max(Math.abs(x),Math.abs(z))>455);
+  const waterAt=(x,z)=>terrain&&(terrain.waterAt?terrain.waterAt(x,z):ground(x,z)<-.55&&((Math.abs(x-100)<7.1&&Math.abs(z)<475)||Math.max(Math.abs(x),Math.abs(z))>455));
   if(terrain){p.swimming=!!(waterAt(p.x,p.z)&&p.y<.05);p.gliding=false;}
-  const onRail=terrain&&input.grind&&Math.abs(p.z+212)<1.3&&p.x>=-100&&p.x<=-64&&Math.abs(p.y-ground(p.x,p.z))<1.3&&!input.jump;
-  if(onRail){if(!p.grinding)p.railDir=Math.sin(p.heading)>=0?1:-1;const x=p.x+p.railDir*10*dt;if(x>-101&&x<-63&&!boxes.some(b=>overlap(x,-212,b)&&ground(x,-212)+.43<b.top-.015&&ground(x,-212)+.43+H>b.bottom+.015)){p.x=x;p.z=-212;p.y=ground(p.x,p.z)+.43;p.vy=0;p.grounded=true;p.grinding=true;p.moving=true;p.heading=p.railDir>0?Math.PI/2:-Math.PI/2;return p;}}if(terrain)p.grinding=false;
+  const rail=terrain&&(terrain.rail||{min:-100,max:-64,z:-212});
+  const onRail=rail&&input.grind&&Math.abs(p.z-rail.z)<1.3&&p.x>=rail.min&&p.x<=rail.max&&Math.abs(p.y-ground(p.x,p.z))<1.3&&!input.jump;
+  if(onRail){if(!p.grinding)p.railDir=Math.sin(p.heading)>=0?1:-1;const x=p.x+p.railDir*10*dt,z=rail.z;if(x>rail.min-1&&x<rail.max+1&&!boxes.some(b=>overlap(x,z,b)&&ground(x,z)+.43<b.top-.015&&ground(x,z)+.43+H>b.bottom+.015)){p.x=x;p.z=z;p.y=ground(x,z)+.43;p.vy=0;p.grounded=true;p.grinding=true;p.moving=true;p.heading=p.railDir>0?Math.PI/2:-Math.PI/2;return p;}}if(terrain)p.grinding=false;
   const priorGround=ground(p.x,p.z),wasOnTerrain=terrain&&p.grounded&&Math.abs(p.y-priorGround)<.06;
   const pace=p.swimming?speed*.65:speed;const nx=clamp(p.x+dx*pace*dt,-limit,limit); if(!blocked(nx,p.z))p.x=nx;
   const nz=clamp(p.z+dz*pace*dt,-limit,limit); if(!blocked(p.x,nz))p.z=nz;
