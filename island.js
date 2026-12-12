@@ -63,10 +63,34 @@
  for(const p of pads){const g=group(p.x,p.z);p.y=height(p.x,p.z);cylinder(g,'gummy bounce surface',p.x,p.y+.035,p.z,.07,4.1,4.1,pink,16);cylinder(g,'gummy bounce center',p.x,p.y+.075,p.z,.06,2.8,2.8,cream,16);}
  {const g=group(100,0);box(g,'candy river',100,-.28,0,15,.06,950,water);for(let z=-450;z<=450;z+=24){if(bridges.some(b=>Math.abs(b-z)<12))continue;box(g,'river ripple',100+Math.sin(z)*3,-.235,z,2.1,.012,.16,cyan);}}
  for(const z of bridges){const g=group(100,z);for(let x=86;x<=114;x+=2){for(const side of [-1,1]){const zz=z+side*5;box(g,'bridge railing',x,height(x,zz)+.55,zz,2,.14,.14,brown);if(x%4===2)cylinder(g,'bridge post',x,height(x,zz)+.4,zz,.8,.15,.15,brown);}}}
+ // New scenery between destinations. Keep road corridors, rails, pads and existing loot clear.
+ const sites=[];
+ function clearSite(x,z,r){if(Math.max(Math.abs(x),Math.abs(z))>443||Math.max(Math.abs(x),Math.abs(z))<48||roadDistance(x,z)<r+10||Math.abs(x-100)<r+23)return false;
+ if(Math.abs(z+212)<r+7&&x>-115-r&&x<-50+r)return false;
+ if(regions.some(q=>Math.hypot(x-q.x,z-q.z)<r+18)||pads.some(q=>Math.hypot(x-q.x,z-q.z)<r+8)||chests.some(q=>Math.hypot(x-q.x,z-q.z)<r+8))return false;
+ if(boxes.some(b=>Math.abs(x-b.x)<r+b.w/2+2&&Math.abs(z-b.z)<r+b.d/2+2)||sites.some(q=>Math.hypot(x-q.x,z-q.z)<r+q.r+4))return false;
+ const ys=[height(x,z),height(x-r,z-r),height(x-r,z+r),height(x+r,z-r),height(x+r,z+r)];return Math.max(...ys)-Math.min(...ys)<1.2;}
+ function cabin(g,x,z,kind,i){const y=height(x,z),h=3.1+(i%3)*.45,w=5.8,d=4.8;const m=kind==='choco'?brown:kind==='snow'?purple:kind==='coast'?gold:kind==='lab'?dark:i%2?pink:green;
+ // The cabin is a solid scenic exterior, not a misleading open entrance.
+ box(g,'regional cabin foundation',x,y-.45,z,w,.9,d,cream);solid(g,x,z,w,d,y-1,y+h+.22);
+ box(g,'regional cabin',x,y+h/2,z,w,h,d,m);box(g,'regional roof',x,y+h+.11,z,w+.18,.22,d+.18,cream);box(g,'roof ridge decoration',x,y+h+.30,z,3,.16,.7,kind==='lab'?cyan:m);
+ for(const k of [-1,1]){box(g,'cabin window trim',x+k*1.75,y+1.65,z-d/2-.06,1.35,1.12,.12,cream);box(g,'cabin window',x+k*1.75,y+1.65,z-d/2-.13,1.10,.87,.04,cyan);}
+ box(g,'closed decorative door',x,y+1.05,z-d/2-.065,1.1,2.1,.12,dark);box(g,'door trim',x,y+2.14,z-d/2-.13,1.2,.12,.13,cream);
+ }
+ function attraction(g,x,z,kind,i){const y=height(x,z),m=kind==='lab'?cyan:kind==='coast'?gold:kind==='choco'?brown:kind==='snow'?cream:i%2?pink:purple;
+ cylinder(g,'roadside monument plinth',x,y+.35,z,.7,4.2,4.2,cream);solid(g,x,z,4.2,4.2,y-.3,y+.7);
+ if(kind==='lab'){box(g,'roadside X obelisk',x,y+3,z,1.65,4.6,1.65,dark);solid(g,x,z,1.65,1.65,y+.7,y+5.3);put(g,B.MeshBuilder.CreatePolyhedron('roadside luminous sculpture',{type:1,size:1.5},scene),x,y+6.4,z,cyan);}
+ else if(kind==='coast'){cylinder(g,'coast lookout column',x,y+2.6,z,3.8,1.2,1.2,gold);solid(g,x,z,1.2,1.2,y+.7,y+4.5);cylinder(g,'coast lookout canopy',x,y+4.8,z,.6,5,0,pink);}
+ else {cylinder(g,'candy sculpture pole',x,y+2.65,z,3.9,.8,.7,trunk);solid(g,x,z,.8,.8,y+.7,y+4.6);sphere(g,'roadside candy sculpture',x,y+4.9,z,3.6,m);}
+ }
+ // Deterministic clusters in gaps between the original region centers.
+ for(let z=-400;z<=400;z+=70)for(let x=-400;x<=400;x+=70){const j=Math.round((x+400)/70)+Math.round((z+400)/70)*13;const xx=x+Math.sin(j*2.39)*12,zz=z+Math.cos(j*1.87)*12;if(!clearSite(xx,zz,5))continue;const k=nearest(xx,zz).kind,g=group(xx,zz);sites.push({x:xx,z:zz,r:5});if(j%5===0)cabin(g,xx,zz,k,j);else if(j%5===1)attraction(g,xx,zz,k,j);else {g.detailOnly=true;tree(g,xx,zz,k,j);for(let a=0;a<3;a++){const tx=xx+Math.cos(a*2.1)*3.6,tz=zz+Math.sin(a*2.1)*3.6;tree(g,tx,tz,k,j+a);}}}
+ // Add distinctive small attractions near each region, using the same clearance rules.
+ for(const r of regions){if(r.kind==='city')continue;let made=0;for(let j=0;j<32&&made<4;j++){const a=j*2.39996,rad=43+j%4*9,x=r.x+Math.cos(a)*rad,z=r.z+Math.sin(a)*rad;if(!clearSite(x,z,5))continue;const g=group(x,z);sites.push({x,z,r:5});if(made%2===0)cabin(g,x,z,r.kind,made);else attraction(g,x,z,r.kind,made);made++;}}
  // Keep terrain and major silhouettes visible from anywhere; batch distant detail separately.
- const minor=/center|window|trim|railing|post|support|ripple/;
+ const minor=/center|window|trim|railing|post|support|ripple|ridge decoration/;
  function batch(ms){if(!B.Mesh||!B.Mesh.MergeMeshes)return ms;const buckets=new Map();for(const m of ms){const k=m.material;if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(m);m.setEnabled(true);}const out=[];for(const a of buckets.values()){const m=a.length>1?B.Mesh.MergeMeshes(a,true,true,undefined,false,false):a[0];if(m){m.isPickable=false;m.receiveShadows=true;out.push(m);}else out.push(...a);}return out;}
- for(const g of groups){g.nearMeshes=batch(g.meshes.filter(m=>minor.test(m.name)));g.farMeshes=batch(g.meshes.filter(m=>!minor.test(m.name)));g.meshes=g.nearMeshes.concat(g.farMeshes);for(const m of g.meshes){m.setEnabled(false);if(m.freezeWorldMatrix)m.freezeWorldMatrix();}}
+ for(const g of groups){g.nearMeshes=batch(g.meshes.filter(m=>g.detailOnly||minor.test(m.name)));g.farMeshes=batch(g.meshes.filter(m=>!g.detailOnly&&!minor.test(m.name)));g.meshes=g.nearMeshes.concat(g.farMeshes);for(const m of g.meshes){m.setEnabled(false);if(m.freezeWorldMatrix)m.freezeWorldMatrix();}}
  for(const t of tiles)if(t.m.freezeWorldMatrix)t.m.freezeWorldMatrix();
  let lastX=Infinity,lastZ=Infinity;function update(p,force=false){if(!enabled)return;if(!force&&Math.hypot(p.x-lastX,p.z-lastZ)<8)return;lastX=p.x;lastZ=p.z;for(const g of groups){const on=Math.hypot(g.x-p.x,g.z-p.z)<200;if(on!==g.on){g.on=on;for(const m of g.nearMeshes)m.setEnabled(on);}}}
  function setEnabled(on){enabled=on;sea.setEnabled(on);for(const t of tiles)t.m.setEnabled(on);for(const g of groups){g.on=false;for(const m of g.nearMeshes)m.setEnabled(false);for(const m of g.farMeshes)m.setEnabled(on);}lastX=Infinity;lastZ=Infinity;if(on)city.setEnabled(true,true);}
