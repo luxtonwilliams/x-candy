@@ -1,19 +1,18 @@
-# X Candy — V0.2 Character & World
+# X Candy — V0.3 Training Grounds
 
-A single-player, third-person movement prototype. Original procedural candy art, Babylon.js rendering, V0.1 movement and collision logic, articulated Sugar Runner character, refreshed candy scenery and a smoother third-person camera. No accounts or multiplayer.
+Single-player, browser-based third-person candy world. Existing V0.2.1 art, player movement, collision geometry, camera and quality settings are retained. V0.3 adds free exploration, a timed obstacle course, a three-platform jumping challenge, an ordered movement course, eight collectible crystals and personal best times. All four challenges track active gameplay time (frame gaps are capped at 0.25 seconds). Records are local to the browser and saved using localStorage where available.
 
 ## Run
-Open `index.html` in a WebGL-capable desktop browser, with internet access to load Babylon.js from its CDN. Or publish the five game files and README at the root of a GitHub Pages repository. This is offline-first in the gameplay sense; the external engine script means the initial page load needs internet. A fully disconnected build will need a locally bundled engine.
+Serve all files from the repository root with GitHub Pages, or open index.html in a WebGL-capable browser with internet access for the Babylon.js CDN. No online accounts or multiplayer. PC and Chromebook first.
 
 ## Controls
-WASD move, Shift sprint, Space jump, arrow keys orbit camera, click canvas for mouse look, Esc releases pointer lock, R restarts. Low graphics by default, High enables shadows and higher render resolution.
+WASD move, Shift sprint, Space jump, arrow keys orbit camera, click canvas for mouse look, Esc releases pointer lock, R restarts the current challenge. Training opens the paused mode menu; Resume returns to the current attempt. Start challenge resets the player and timer. Low / High graphics as before. For platform rings, land on top; walking against the side does not count. Crystals can be collected in any order.
 
 ## Files
-- index.html: interface / entry point
-- style.css: HUD and menus
-- movement.js: independent movement and collision logic
-- world.js: procedural scene and articulated character
-- main.js: rendering, camera, input and game loop
+- index.html, style.css: entry point and interface
+- main.js: input, camera, rendering and integration
+- training.js: challenges, markers and local best times
+- world.js, movement.js: unchanged V0.2.1 scene and original physics
 
 ## Scope
-Small 60 × 60 unit test field, not the approved 1 km² island. The character is original procedural artwork; animation and graphics remain work in progress. Mantling, swimming, wall running, gummy bouncing, grinding and gliding are future milestones. No combat or online systems in V0.2. Camera and performance need browser/device verification.
+60 × 60 test field; not full Candy Island. No new movement abilities yet. Browser rendering and Chromebook FPS require a live playtest.
