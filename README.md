@@ -28,3 +28,11 @@ From Free Explore, click Sugar City to visit a separate 60 × 60 prototype distr
 
 ## V0.6.1 — Sugar City makeover
 Distinct storefronts, four roof heights, interior counters, cafe patio, plaza fountain, street furniture, textured paths and distant frosted peaks. Existing physics and training code are unchanged. New cabinet, table, lamp and bench collision volumes are included. The city is still a 60×60 district; training records, candy powers and six-slot inventory retain existing behavior. Static scenery batches by material and shadow status where supported. Actual FPS requires a device playtest.
+
+## V0.7 — Candy Island (foundation)
+- Enter Free Explore and choose **Candy Island**. The original Training Grounds and standalone Sugar City remain available.
+- The terrain is 1,000 × 1,000 game units with an approximately ±490-unit player boundary. Eight named regions are connected by roads; Sugar City uses the V0.6.1 shop meshes. No region loading screen. The first island entry constructs its geometry and may briefly pause on slower computers.
+- Terrain elevations, a shallow candy river with two raised crossing routes, four auto-bounce pads, 14 new island chests plus the original three, discovery notices and terrain/landmark-only maps. The full map zooms from 1× to 4× around the player's position. Loot and chests are not mapped.
+- Chunks and scenery groups enable/disable based on distance. The distant districts are intentionally first-pass landmarks and kiosks, not fully detailed cities. Swimming, rail grinding, cave interiors and other advanced features remain future work.
+- Existing inventory and candy powers function across the island; district travel/restart resets temporary items and chests. Training records retain the same storage key. Timed training stays separate from island exploration.
+- Tested with Node movement simulations (including 2,000-frame baseline regression and terrain-only routes), original Sugar City collision tests, and a real Chromium DOM with a simulated Babylon engine. Actual Babylon 3D rendering and FPS need testing on a real device.
