@@ -12,16 +12,21 @@
   if(p.moving)p.heading=Math.atan2(dx,dz);
   const speed=(p.sprinting?7.7:4.6)*clamp(Number.isFinite(input.speedScale)?input.speedScale:1,1,1.35);
   const blocked=(x,z)=>boxes.some(b=>overlap(x,z,b)&&p.y<b.top-.015&&p.y+H>b.bottom+.015);
+  // The island river and coast use the visible water surface. Only active in island terrain.
+  const waterAt=(x,z)=>terrain&&ground(x,z)<-.55&&((Math.abs(x-100)<7.1&&Math.abs(z)<475)||Math.max(Math.abs(x),Math.abs(z))>455);
+  if(terrain){p.swimming=!!(waterAt(p.x,p.z)&&p.y<.05);p.gliding=false;}
+  const onRail=terrain&&input.grind&&Math.abs(p.z+212)<1.3&&p.x>=-100&&p.x<=-64&&Math.abs(p.y-ground(p.x,p.z))<1.3&&!input.jump;
+  if(onRail){if(!p.grinding)p.railDir=Math.sin(p.heading)>=0?1:-1;const x=p.x+p.railDir*10*dt;if(x>-101&&x<-63&&!boxes.some(b=>overlap(x,-212,b)&&ground(x,-212)+.43<b.top-.015&&ground(x,-212)+.43+H>b.bottom+.015)){p.x=x;p.z=-212;p.y=ground(p.x,p.z)+.43;p.vy=0;p.grounded=true;p.grinding=true;p.moving=true;p.heading=p.railDir>0?Math.PI/2:-Math.PI/2;return p;}}if(terrain)p.grinding=false;
   const priorGround=ground(p.x,p.z),wasOnTerrain=terrain&&p.grounded&&Math.abs(p.y-priorGround)<.06;
-  const nx=clamp(p.x+dx*speed*dt,-limit,limit); if(!blocked(nx,p.z))p.x=nx;
-  const nz=clamp(p.z+dz*speed*dt,-limit,limit); if(!blocked(p.x,nz))p.z=nz;
+  const pace=p.swimming?speed*.65:speed;const nx=clamp(p.x+dx*pace*dt,-limit,limit); if(!blocked(nx,p.z))p.x=nx;
+  const nz=clamp(p.z+dz*pace*dt,-limit,limit); if(!blocked(p.x,nz))p.z=nz;
   if(wasOnTerrain){const nextGround=ground(p.x,p.z);if(Math.abs(nextGround-priorGround)<.55)p.y=nextGround;}
   if(input.jump&&p.grounded){p.vy=J;p.grounded=false;}
-  p.vy-=G*dt; const old=p.y;let next=old+p.vy*dt;
+  p.vy-=G*dt;if(terrain&&input.glide&&!p.grounded&&p.vy<0&&!p.swimming){p.vy=Math.max(p.vy,-2.1);p.gliding=true;} const old=p.y;let next=old+p.vy*dt;
   p.grounded=false;
-  if(p.vy<=0){let floor=ground(p.x,p.z);for(const b of boxes){if(overlap(p.x,p.z,b)&&old>=b.top-.025&&next<=b.top)floor=Math.max(floor,b.top);}if(next<=floor){next=floor;p.vy=0;p.grounded=true;}}
+  if(p.vy<=0){let floor=ground(p.x,p.z);if(waterAt(p.x,p.z))floor=Math.max(floor,-.88);for(const b of boxes){if(overlap(p.x,p.z,b)&&old>=b.top-.025&&next<=b.top)floor=Math.max(floor,b.top);}if(next<=floor){next=floor;p.vy=0;p.grounded=true;}}
   else{for(const b of boxes){if(overlap(p.x,p.z,b)&&old+H<=b.bottom&&next+H>=b.bottom){next=Math.min(next,b.bottom-H);p.vy=0;}}}
-  p.y=next;return p;
+  p.y=next;if(terrain){p.swimming=!!(waterAt(p.x,p.z)&&p.y<.05);if(p.grounded)p.gliding=false;}return p;
  }
  const api={player,step};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.XCandyMovement=api;
 })(globalThis);

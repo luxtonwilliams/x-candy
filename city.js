@@ -21,7 +21,7 @@ const benches=[[-6.9,23],[6.9,23]].map(([x,z])=>sol(x,z,2.1,.64,0,.82));
 const cafeTables=[sol(23,-11.3,1.25,1.25,0,.85),sol(25.5,-11.3,1.25,1.25,0,.85)];
 const layout={streets,shops,plans,boxes,fountain,trees,lamps,benches,cafeTables};
 if(typeof module!=='undefined'&&module.exports){module.exports=layout;return;}
-root.XCandyCity=function(B,scene){const C=B.Color3,all=[],casters=[];const mats={};
+root.XCandyCity=function(B,scene){const C=B.Color3,all=[],casters=[],backdrop=[];const mats={};
  function mat(hex,glow=false){const key=hex+glow;if(mats[key])return mats[key];const m=new B.StandardMaterial('city '+key,scene);m.diffuseColor=C.FromHexString(hex);m.specularColor=new C(.08,.08,.08);if(glow)m.emissiveColor=m.diffuseColor.scale(.55);return mats[key]=m;}
  const cream=mat('#fff1dc'),icing=mat('#fffaff'),dark=mat('#51406c'),glass=mat('#75c9dc'),pink=mat('#ee85b5'),gold=mat('#f9ce75'),cyan=mat('#65e5ef',true),mint=mat('#83c9aa'),white=mat('#ffffff');
  function put(m,x,y,z,material,cast=false){m.position.set(x,y,z);m.material=material;m.isPickable=false;m.receiveShadows=true;all.push(m);if(cast)casters.push(m);return m;}
@@ -84,13 +84,13 @@ root.XCandyCity=function(B,scene){const C=B.Color3,all=[],casters=[];const mats=
  // Low garden beds are painted ground, with tiny decorative sprouts away from routes and loot.
  for(const x of [-10.6,10.6])for(const z of [-24,24]){ground('garden soil',x,z,3.0,1.8,mat('#98755d'),.032);for(let j=0;j<5;j++){const xx=x+(j-2)*.52;const zz=z+(j%2?.28:-.28);cyl('garden stem',xx,.15,zz,.25,.09,.09,mint);sphere('candy flower',xx,.34,zz,.26,[pink,gold,cyan][j%3]);}}
  // Two-part mountains with matching radius at the seam, no overlapping frosting.
- for(let i=0;i<14;i++){const a=i*Math.PI/7,h=6+(i%4)*2,r=7+(i%3);const x=Math.cos(a)*41,z=Math.sin(a)*41,base=-1,split=h*.70;const m=[pink,gold,glass,mat('#ae7959')][i%4];cyl('distant candy mountain',x,base+split/2,z,split,r*2,r*2*(1-split/h),m,false,6);cyl('mountain frosting',x,base+split+(h-split)/2,z,h-split,r*2*(1-split/h),0,icing,false,6);}
+ for(let i=0;i<14;i++){const a=i*Math.PI/7,h=6+(i%4)*2,r=7+(i%3);const x=Math.cos(a)*41,z=Math.sin(a)*41,base=-1,split=h*.70;const m=[pink,gold,glass,mat('#ae7959')][i%4];backdrop.push(cyl('distant candy mountain',x,base+split/2,z,split,r*2,r*2*(1-split/h),m,false,6),cyl('mountain frosting',x,base+split+(h-split)/2,z,h-split,r*2*(1-split/h),0,icing,false,6));}
  // Batch static geometry by material + shadow status to limit draw calls. Leave the ground separate.
  if(B.Mesh&&typeof B.Mesh.MergeMeshes==='function'){
   const castSet=new Set(casters),groups=new Map();
-  for(const m of all){if(m.name==='city ground')continue;const key=m.material.name+'|'+castSet.has(m);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m);}
+  for(const m of all){if(m.name==='city ground'||backdrop.includes(m))continue;const key=m.material.name+'|'+castSet.has(m);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m);}
   for(const group of groups.values()){if(group.length<2)continue;const cast=castSet.has(group[0]);const merged=B.Mesh.MergeMeshes(group,true,true,undefined,false,false);if(!merged)continue;merged.name='city batch '+merged.material.name;merged.isPickable=false;merged.receiveShadows=true;for(const m of group){all.splice(all.indexOf(m),1);const i=casters.indexOf(m);if(i>=0)casters.splice(i,1);}all.push(merged);if(cast)casters.push(merged);}
  }
- function setEnabled(on){for(const m of all)m.setEnabled(on);}
+ function setEnabled(on,islandMode=false){for(const m of all)m.setEnabled(on);for(const m of backdrop)m.setEnabled(on&&!islandMode);}
  setEnabled(false);return{boxes:boxes.map(b=>({...b})),layout,casters,setEnabled};
 };})(globalThis);

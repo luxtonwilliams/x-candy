@@ -36,3 +36,10 @@ Distinct storefronts, four roof heights, interior counters, cafe patio, plaza fo
 - Chunks and scenery groups enable/disable based on distance. The distant districts are intentionally first-pass landmarks and kiosks, not fully detailed cities. Swimming, rail grinding, cave interiors and other advanced features remain future work.
 - Existing inventory and candy powers function across the island; district travel/restart resets temporary items and chests. Training records retain the same storage key. Timed training stays separate from island exploration.
 - Tested with Node movement simulations (including 2,000-frame baseline regression and terrain-only routes), original Sugar City collision tests, and a real Chromium DOM with a simulated Babylon engine. Actual Babylon 3D rendering and FPS need testing on a real device.
+
+## V0.7.1 — Island Horizons
+- Entire terrain and large scenery stay rendered; distant minor details are batched and culled. Island fog and camera distances are extended. Standalone city backdrop is disabled on the island.
+- V or Island view toggles an actual 3D overhead view, not a map. Esc/V returns to the player.
+- Rolling terrain and mountain ridges, additional forest trees and river highlights.
+- Hold G while falling to glide; hold T near the Jelly Junction rail to grind. Swim automatically in deeper river/coastal water. These are first-pass arcade movement mechanics, island only.
+- Training and original city stay separate; map and item files unchanged.
