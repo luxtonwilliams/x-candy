@@ -5,7 +5,7 @@
  root.XCandyMap=function(boxes){
  const mini=document.getElementById('miniCanvas'),large=document.getElementById('largeCanvas');let timer=0;
  const bg=document.createElement('canvas');bg.width=bg.height=600;const g=bg.getContext('2d');const n=600;
- g.fillStyle='#70ac94';g.fillRect(0,0,n,n);
+g.fillStyle='#397D4B';i++;
  function rect(x,z,w,d,c){const [a,b]=project(x-w/2,z+d/2,n);g.fillStyle=c;g.fillRect(a,b,w*n/60,d*n/60);}
  rect(0,-10,5,26,'#f4e6bd');rect(0,15,5,16,'#f4e6bd');rect(0,5,44,4,'#f4e6bd');
  const palette=['#e788bf','#ae87df','#75d6df','#ae7959','#e7bf69'];let i=0;
