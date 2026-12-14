@@ -52,3 +52,16 @@ Install over V0.8 by replacing the seven files in the update. The island terrain
 
 ## V0.8.2 — Locker and unlockable skins
 Install the six updated files over V0.8.1. Open Locker in the lobby to preview six original outfits on the animated character. Sugar Runner is free; Mint Dash costs 75, Peppermint 150, Cocoa Scout 225, Gummy Glow 300, and Sector X Explorer 450 earned Candy Coins. Unlock, then equip; previewing a skin does not equip it. No real money or random purchases. Cosmetics use the existing articulated character rig, so physics, collisions, animations and gameplay remain identical. The Gummy Glow outfit is a candy-inspired recolor, not a separate mesh. Ownership and equipped skin are stored alongside the existing career save, preserving XP, coins, history, original and compact expedition records; failed storage writes remain session-only. No map, world, movement, item or training files changed. Actual Babylon rendering and FPS need playtesting.
+
+
+## V0.9 — Arcade competitions and island polish
+
+Upload the seven files in the V0.9 update ZIP to the existing repository root, replacing the six old files and adding `contests.js`. Do not delete other game files. The Babylon.js CDN is still required to load the engine.
+
+- Candy Royale: 20 candy competitors (one player, 19 CPU characters); four 30-second crystal collection rounds, with 12, 6, 3 and 1 advancing. Highest crystal score wins each round; ties favor the competitor who reached their score earlier, then a stable actor ID. Scores reset each round; total crystals are shown on the results screen. The winner earns 400 XP and 150 Candy Coins. Non-winning active players earn smaller rewards based on the round reached; no crystals means no reward.
+- Crystal Rush: 60-second solo challenge; target 25 crystals. Score is saved as a personal best. Earn 5 XP and 2 Candy Coins per crystal, capped at 250 XP and 100 coins.
+- The two competition modes take place in the Sky Stadium, a bounded candy platform above Sugar City. They use standard movement and a mode-specific map. Inventory, district travel, gliding and grinding are unavailable during timed stadium competitions so all players have the same rules. Existing island and Training Grounds gameplay remains available. No crystals or chest markers are shown on maps.
+- Career uses the existing `xcandy.career.v1` save and adds wins, attempts and Crystal Rush best. The existing locker, earned coins, skins, XP and expedition history are retained. Abandoning/restarting a match before its results does not pay rewards.
+- Swimming: alternating arm strokes, kicks and a treading pose; expanding water wake rings. Water has scrolling procedural ripple textures, transparency and specular highlights (not real-time scene reflections). Terrain adds small batched grass, sprinkles and pebbles; buildings and trees extend foundations into hillside terrain. The HUD is more compact.
+
+Validation: Node syntax checks, ten seeded active and idle Royale simulations, Crystal Rush simulation, 2,000 baseline movement comparisons, career migration and locker logic, and a Chromium DOM integration run with a mocked Babylon.js renderer. Actual Babylon.js/WebGL rendering and device FPS remain unverified because the CDN was inaccessible in this environment. Playtest on the live site.
