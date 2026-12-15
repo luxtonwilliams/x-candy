@@ -82,3 +82,6 @@ Candy Royale starts with a Gumball Blaster charge and Bubble Gum shield in the s
 
 ## V0.9.4 — Unlimited candy magic and AI tag competition
 Reusable candy blasters display ∞ casts and stay in inventory until dropped or match reset. Successful magic tags reduce abstract shield and competition energy; zero energy removes a runner. Target and match HUD show energy, shield, tags and outs. Nearby AI runners participate in magical tags against other runners, with visible candy sparkles. The original island, other modes and career saves are unchanged.
+
+## V0.9.5 — Candy tag feedback
+Local-only floating blue shield and green health/energy numbers report actual reductions, including separate numbers when a tag crosses both meters. Numbers rise above the tagged runner and fade. A short colored HUD cue indicates the direction of an incoming magical tag that changes the player's meters; storm drain has no directional cue. Candy runners now carry visible toy wands with a brief arm gesture and glowing candy tip during an existing cast. AI decisions and tag balance are unchanged; other modes, saves and infinite casts are preserved. Install index.html, main.js, royale.js, candy.js and README.md over V0.9.4.
