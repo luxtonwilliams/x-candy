@@ -91,3 +91,10 @@ Local-only floating blue shield and green health/energy numbers report actual re
 - Muted animated water, shoreline glints, layered candy foliage and distant clouds.
 - Warmer light and gentle distance haze. Island terrain heights, collision volumes, map, character, modes, and saved progression are unchanged.
 - Upload index.html, main.js, island.js and README.md over the V0.9.5 files. No extra downloads or dependencies. Actual browser visuals and performance require playtesting.
+
+## V0.9.7 — Natural Landscape & Logo
+- Exact supplied transparent logo in lobby and gameplay header.
+- 2.5-unit terrain grid, connected asymmetric mountain ridges and natural rock/snow slope shading; removed decorative cone mountains.
+- Meandering variable-width river mesh, matched terrain channel, swimming detection, and bridge/map positions.
+- Indexed static scenery collision lookups; reuse the cached map background between modes; pause rendering when the document is hidden; keep free-explore camera above terrain.
+- Existing game modes and save files unchanged. Scenery is regenerated for the new landscape.
