@@ -1,3 +1,7 @@
+# V1.0 Alpha — X-Racer visual release
+
+Upload the six files in this patch over V0.9.9. All other files, including x-racer-body.glb, x-racer.js and x-candy-logo.webp, are required from the existing installation. The full player asset remains unchanged. The new alpha-art.js embeds simplified, vertex-colored pieces derived from the original X-Racer-360.glb, sharing mesh geometry across competitors. The original candy dispenser is represented by its original, simplified cosmetic geometry; all four candy powers share that appearance. No match rules, power behavior, controls, progression, save keys or world geometry are changed. Existing simple visuals are kept as a fallback. The reduced-detail competitors use simple limb animation rather than the full player skeleton. Test the actual render and frame rate on the target Chromebook before treating the Alpha as production-ready.
+
 # X Candy — V0.6 Sugar City
 
 Single-player, browser-based third-person candy world. Existing V0.2.1 art, player movement, collision geometry, camera and quality settings are retained. V0.3 adds free exploration, a timed obstacle course, a three-platform jumping challenge, an ordered movement course, eight collectible crystals and personal best times. All four challenges track active gameplay time (frame gaps are capped at 0.25 seconds). Records are local to the browser and saved using localStorage where available.
