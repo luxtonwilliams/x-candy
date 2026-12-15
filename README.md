@@ -98,3 +98,13 @@ Local-only floating blue shield and green health/energy numbers report actual re
 - Meandering variable-width river mesh, matched terrain channel, swimming detection, and bridge/map positions.
 - Indexed static scenery collision lookups; reuse the cached map background between modes; pause rendering when the document is hidden; keep free-explore camera above terrain.
 - Existing game modes and save files unchanged. Scenery is regenerated for the new landscape.
+
+## V0.9.8 — Candy Bot
+Install index.html, world.js, locker.js and README.md over V0.9.7. The original player character now has a procedural 3D robot design inspired by the supplied reference: pink helmet, curved visor, cyan eyes and ear rings, white armor, pink knee pads and boots. The six saved Locker skin IDs, costs and palette keys are unchanged. Joint offsets, shoe contact dimensions, training scenery and collisions are retained. This is a lightweight stylized recreation, not an imported exact 3D scan. Existing game modes, tools, island, save keys and rules are unchanged. Actual WebGL appearance and FPS require playtesting.
+
+
+## V0.9.9 — X-Racer character import
+
+Based on the supplied X-Racer-360 GLB and V0.9.8. This is a cosmetic player model update, not a change to match rules, collisions or controls. The new body GLB omits the built-in display prop so that the existing game equipment is separate. Original body geometry, skeleton and seven clips are preserved; Idle, Walk, Run and Jump are connected to the character's visual states. Swimming and gliding use approximate poses because the provided model has no dedicated clips for them. Existing locker colors are mapped to the new materials; the existing save schema is unchanged. The original Candy Bot stays available if GLB loading fails. The Babylon glTF loader requires the same CDN access as the game engine.
+
+Install the five files at the repository root. Real browser rendering and Chromebook FPS must be verified on-device.
