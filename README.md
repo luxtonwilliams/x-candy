@@ -74,3 +74,8 @@ Install all seven files in the update archive over V0.9: index.html, main.js, ro
 
 ## V0.9.2 — Candy magic
 Candy Royale starts with a Gumball Blaster charge and Bubble Gum shield in the six-slot inventory. Open chests with E for random items including new Gumball, Chocolate, Frosting and Rainbow power charges. Select with 1–6 and press F on the ground near competitors to use. These are colorful magical pulses, not realistic firearms: they temporarily slow or pause candy characters without damaging their health. A Rainbow pulse also restores up to 30 shield. No nearby competitor or cooldown means the charge is retained. Magic tags show in the match HUD and results. Other modes retain their original loot pools and gameplay. Install index.html, main.js, candy.js, royale.js and README.md over V0.9.1.
+
+## V0.9.3 — directed candy magic
+- In Candy Royale select a candy blaster in slots 1–6. The shoulder camera and center reticle appear while grounded. Move the mouse to line up a magic tag; click (or F) to cast.
+- Four colored candy toys use existing power charges. A cast uses one charge, even if no marker is selected. The effect is a temporary cartoon magic tag, not weapon damage or realistic gun simulation.
+- Start with three Gumball charges and one Bubble Gum Shield. Other powers remain in chests. Non-Royale modes and local save formats are unchanged.
