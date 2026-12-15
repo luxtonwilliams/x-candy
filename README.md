@@ -85,3 +85,9 @@ Reusable candy blasters display ∞ casts and stay in inventory until dropped or
 
 ## V0.9.5 — Candy tag feedback
 Local-only floating blue shield and green health/energy numbers report actual reductions, including separate numbers when a tag crosses both meters. Numbers rise above the tagged runner and fade. A short colored HUD cue indicates the direction of an incoming magical tag that changes the player's meters; storm drain has no directional cue. Candy runners now carry visible toy wands with a brief arm gesture and glowing candy tip during an existing cast. AI decisions and tag balance are unchanged; other modes, saves and infinite casts are preserved. Install index.html, main.js, royale.js, candy.js and README.md over V0.9.4.
+
+## V0.9.6 — Natural Horizons (visual-only update)
+- Blended biome, riverbank, shore and road colors; smooth shared terrain normals and procedural ground grain.
+- Muted animated water, shoreline glints, layered candy foliage and distant clouds.
+- Warmer light and gentle distance haze. Island terrain heights, collision volumes, map, character, modes, and saved progression are unchanged.
+- Upload index.html, main.js, island.js and README.md over the V0.9.5 files. No extra downloads or dependencies. Actual browser visuals and performance require playtesting.
