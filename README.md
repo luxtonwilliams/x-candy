@@ -79,3 +79,6 @@ Candy Royale starts with a Gumball Blaster charge and Bubble Gum shield in the s
 - In Candy Royale select a candy blaster in slots 1–6. The shoulder camera and center reticle appear while grounded. Move the mouse to line up a magic tag; click (or F) to cast.
 - Four colored candy toys use existing power charges. A cast uses one charge, even if no marker is selected. The effect is a temporary cartoon magic tag, not weapon damage or realistic gun simulation.
 - Start with three Gumball charges and one Bubble Gum Shield. Other powers remain in chests. Non-Royale modes and local save formats are unchanged.
+
+## V0.9.4 — Unlimited candy magic and AI tag competition
+Reusable candy blasters display ∞ casts and stay in inventory until dropped or match reset. Successful magic tags reduce abstract shield and competition energy; zero energy removes a runner. Target and match HUD show energy, shield, tags and outs. Nearby AI runners participate in magical tags against other runners, with visible candy sparkles. The original island, other modes and career saves are unchanged.
