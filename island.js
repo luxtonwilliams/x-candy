@@ -1,38 +1,42 @@
 /* Candy Island foundation: deterministic terrain, named districts, scenery and map. */
 (function(root){'use strict';
- const LIMIT=245,GRID=2.5,SIZE=500,RIVER=55,regions=[
- {name:'Sugar City',x:0,z:0,color:'#85c9aa',kind:'city'},
- {name:'Gummy Grove',x:150,z:110,color:'#66bd83',kind:'gummy'},
- {name:'Chocolate Cliffs',x:-150,z:65,color:'#b48972',kind:'choco'},
- {name:'Frozen Frosting',x:0,z:175,color:'#d8eff8',kind:'snow'},
- {name:'Lollipop Woods',x:-150,z:-110,color:'#e9a7ce',kind:'lollipop'},
- {name:'Jelly Junction',x:-65,z:-118,color:'#b6a5df',kind:'jelly'},
- {name:'Caramel Coast',x:0,z:-190,color:'#e8c387',kind:'coast'},
- {name:'Sector X',x:150,z:-90,color:'#a397d9',kind:'lab'}];
- const roads=[[-150,-110,-150,65],[-150,65,0,65],[0,-190,0,175],[-150,-110,0,-110],[0,110,150,110],[150,-90,150,110],[0,-90,150,-90],[-65,-118,-65,-110],[-65,-110,0,-110]];
- const bridges=[-90,110],rail={min:-85,max:-52,z:-95};
- const grottoSites=[{x:-120,z:42,kind:"choco"},{x:-28,z:147,kind:"snow"}];
+ const LIMIT=245,GRID=2.5,SIZE=500,RIVER=62,regions=[
+ {name:'Sugar City',x:0,z:0,color:'#83c3a3',kind:'city'},
+ {name:'X Plaza',x:0,z:-82,color:'#c9a0c9',kind:'plaza'},
+ {name:'Gumball Harbor',x:126,z:-154,color:'#cbbd8d',kind:'harbor'},
+ {name:'Chocolate Cliffs',x:144,z:108,color:'#ae8b71',kind:'choco'},
+ {name:'Jelly Meadows',x:-146,z:-25,color:'#82c879',kind:'gummy'},
+ {name:'Frosting Falls',x:-136,z:122,color:'#a2d5dc',kind:'falls'},
+ {name:'Licorice Labs',x:145,z:-25,color:'#a397d9',kind:'lab'},
+ {name:'Cotton Cove',x:-150,z:-120,color:'#e8c387',kind:'coast'},
+ {name:'Sprinkle Summit',x:0,z:177,color:'#d8eff8',kind:'snow'},
+ {name:'Bubble Bay',x:-38,z:-180,color:'#e9a7ce',kind:'lollipop'}];
+ const bridges=[-145,-82,0,105];
+ const roads=[[0,-168,0,124],[-150,-145,145,-145],[-146,-82,145,-82],[-146,0,145,0],[-145,105,145,105],[-146,-145,-146,105],[145,-145,145,105],[-38,-145,-38,-180],[0,124,-30,143],[0,124,30,143],[126,-145,126,-155]];
+ const rail={min:115,max:148,z:-48};
+ const grottoSites=[{x:174,z:132,kind:'choco'},{x:-38,z:154,kind:'snow'}];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
  const distance=(x,z,r)=>Math.hypot(x-r.x,z-r.z),nearest=(x,z)=>regions.reduce((a,b)=>distance(x,z,a)<=distance(x,z,b)?a:b);
- function roadDistance(x,z){return Math.min(...roads.map(([a,b,c,d])=>Math.hypot(x-clamp(x,Math.min(a,c),Math.max(a,c)),z-clamp(z,Math.min(b,d),Math.max(b,d)))));}
+ function roadDistance(x,z){return Math.min(...roads.map(([a,b,c,d])=>(()=>{const t=clamp(((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2||1),0,1);return Math.hypot(x-a-t*(c-a),z-b-t*(d-b));})()));}
  function coastEdge(x,z){const a=Math.atan2(z,x);return Math.max(Math.abs(x),Math.abs(z))+.24*Math.min(Math.abs(x),Math.abs(z))+5*Math.sin(5*a)+4*Math.cos(9*a);}
  // The river meanders through the eastern valley. Near the city it stays outside the old city footprint.
  function riverCenter(z){return RIVER+5*Math.sin(z/33)+smooth(35,85,Math.abs(z))*(13*Math.sin(z/43)+5*Math.sin(z/19));}
  function riverWidth(z){return 7.8+1.3*Math.sin(z/30)+.7*Math.cos(z/17);}
- function riverDistance(x,z){return Math.abs(x-riverCenter(z));}
+ function westRiver(z){return -riverCenter(z)+5*Math.sin(z/31);}
+ function riverDistance(x,z){return Math.min(Math.abs(x-riverCenter(z)),Math.abs(x-westRiver(z)));}
  function ridge(x,z,cx,cz,amplitude,sx,sz,angle){const dx=x-cx,dz=z-cz,c=Math.cos(angle),s=Math.sin(angle),u=(dx*c+dz*s)/sx,v=(-dx*s+dz*c)/sz;const d=u*u+v*v;return amplitude*Math.exp(-d)*(1+.12*Math.sin(u*7+v*3)+.07*Math.cos(v*9-u*4));}
  function baseHeight(x,z){if(Math.max(Math.abs(x),Math.abs(z))<=35)return 0;let h=(2.8*Math.sin(x*.035)*Math.cos(z*.029)+2.6*Math.cos(z*.033)+4.5)*smooth(35,65,Math.max(Math.abs(x),Math.abs(z)));const r=nearest(x,z);// Overlapping, asymmetric ridges form real terrain peaks, valleys and shoulders rather than props.
- for(const q of [[-184,97,36,29,43,-.44],[-159,119,23,22,31,.6],[-119,104,21,21,33,-.55],[-51,187,33,25,37,-.65],[-24,200,27,21,27,.55],[28,196,29,19,34,-.38],[123,153,8,35,31,.3],[-120,-155,7,38,29,.1]])h+=ridge(x,z,...q);
- if(r.kind==='snow'||r.kind==='choco'){const w=smooth(6,25,h);h+=w*(1.7*Math.sin(x*.19+z*.12)+1.2*Math.cos(z*.23-x*.08)+.7*Math.sin(x*.37+z*.28));}
- h=Math.max(0,h)*smooth(5,18,roadDistance(x,z));const edge=coastEdge(x,z);h=h*(1-smooth(205,231,edge))-2.2*smooth(218,242,edge);const river=riverDistance(x,z),width=riverWidth(z),bridge=Math.min(...bridges.map(a=>Math.abs(z-a)));if(river<width+12){const f=1-smooth(width,width+12,river);const bed=-1.95+.13*Math.sin(z*.07);h=h*(1-f)+f*(bed*smooth(5,11,bridge)+.32*(1-smooth(5,11,bridge)));}return h;}
+ for(const q of [[180,139,39,29,38,-.44],[146,148,26,23,28,.6],[-167,153,34,25,30,-.55],[-132,146,24,25,32,.5],[-32,185,32,24,33,-.65],[0,190,48,23,30,.55],[30,188,35,19,33,-.38]])h+=ridge(x,z,...q);
+ if(r.kind==='snow'||r.kind==='choco'||r.kind==='falls'){const w=smooth(6,25,h);h+=w*(1.7*Math.sin(x*.19+z*.12)+1.2*Math.cos(z*.23-x*.08)+.7*Math.sin(x*.37+z*.28));}
+ h=Math.max(0,h)*smooth(5,18,roadDistance(x,z));h*=smooth(25,40,Math.hypot(x,z+82));const edge=coastEdge(x,z);h=h*(1-smooth(205,231,edge))-2.2*smooth(218,242,edge);const river=riverDistance(x,z),width=riverWidth(z),bridge=Math.min(...bridges.map(a=>Math.abs(z-a)));if(river<width+12){const f=1-smooth(width,width+12,river);const bed=-1.95+.13*Math.sin(z*.07);h=h*(1-f)+f*(bed*smooth(5,11,bridge)+.32*(1-smooth(5,11,bridge)));}return h;}
  const heightCache=new Map();
  function raw(x,z){const key=(x+1000)*2001+z+1000;if(heightCache.has(key))return heightCache.get(key);let h=baseHeight(x,z);for(const p of pads.concat(grottoSites)){const d=Math.hypot(x-p.x,z-p.z);if(d<13){const a=smooth(7,13,d);h=h*a+baseHeight(p.x,p.z)*(1-a);}}heightCache.set(key,h);return h;}
  // The height query uses the same two triangles as the visible terrain grid.
  function height(x,z){const a=Math.floor(x/GRID)*GRID,b=Math.floor(z/GRID)*GRID,u=(x-a)/GRID,v=(z-b)/GRID;const p=raw(a,b),q=raw(a+GRID,b),r=raw(a,b+GRID),s=raw(a+GRID,b+GRID);return u+v<=1?p+(q-p)*u+(r-p)*v:s+(r-s)*(1-u)+(q-s)*(1-v);}
- const pads=[{x:140,z:101},{x:163,z:124},{x:-65,z:-135},{x:-164,z:-101}];
- const chests=regions.flatMap(r=>r.kind==='city'?[]:[{x:r.x+14,z:r.z+12},{x:r.x-14,z:r.z-12}]);
- const towns=[{kind:'gummy',name:'Gummy Gardens'},{kind:'jelly',name:'Jelly Junction'},{kind:'lab',name:'X Plaza'},{kind:'coast',name:'Caramel Harbor'},{kind:'choco',name:'Cocoa Crossing'}];
- const core={towns,LIMIT,GRID,SIZE,RIVER,riverCenter,riverWidth,riverDistance,rail,coastEdge,regions,roads,bridges,raw,height,nearest,roadDistance,pads,chests};if(typeof module!=='undefined'&&module.exports){module.exports=core;return;}root.XCandyIslandCore=core;
+ const pads=[{x:-166,z:-45},{x:-125,z:-34},{x:-95,z:-174},{x:115,z:-127}];
+ const chests=regions.flatMap(r=>r.kind==='city'?[]:r.kind==='plaza'?[{x:-9,z:-86},{x:9,z:-78}]:r.name==='Bubble Bay'?[{x:-24,z:-168},{x:-32,z:-191}]:[{x:r.x+14,z:r.z+12},{x:r.x-14,z:r.z-12}]);
+ const towns=regions.filter(r=>['gummy','lab','coast','harbor','falls'].includes(r.kind)).map(r=>({kind:r.kind,name:r.name}));
+ const core={towns,LIMIT,GRID,SIZE,RIVER,riverCenter,westRiver,riverWidth,riverDistance,rail,coastEdge,regions,roads,bridges,raw,height,nearest,roadDistance,pads,chests};if(typeof module!=='undefined'&&module.exports){module.exports=core;return;}root.XCandyIslandCore=core;
  root.XCandyIsland=function(B,scene,city){const C=B.Color3,tiles=[],groups=[],boxes=[],materials={};let enabled=false;
  function mat(hex,glow=false){const key=hex+glow;if(!materials[key]){const m=new B.StandardMaterial('island '+key,scene);m.diffuseColor=C.FromHexString(hex);m.specularColor=new C(.06,.06,.06);if(glow)m.emissiveColor=m.diffuseColor.scale(.5);materials[key]=m;}return materials[key];}
  const terrainMat=mat('#ffffff'),cream=mat('#fff1db'),trunk=mat('#e9d1c0'),pink=mat('#ec79b6'),green=mat('#55be95'),purple=mat('#a47cda'),cyan=mat('#64e3ee',true),dark=mat('#59456e'),gold=mat('#efbd65'),brown=mat('#875b49'),water=mat('#75cadd');water.alpha=.83;water.diffuseColor=C.FromHexString('#438d99');water.specularColor=new C(.38,.47,.48);water.specularPower=36;terrainMat.backFaceCulling=false;
@@ -43,10 +47,10 @@
  // Tileable wave pattern with broad and fine ripples. The texture moves slowly in world space.
  const rippleTex=texture('natural water ripples',c=>{const im=c.createImageData(256,256);for(let y=0;y<256;y++)for(let x=0;x<256;x++){const u=x*Math.PI/128,v=y*Math.PI/128;const wave=Math.sin(v*9+Math.sin(u*3+v*2)*1.5)+.55*Math.sin(u*5-v*7)+.28*Math.cos(u*12+v*11);const crest=Math.max(0,wave-.75);const k=194+wave*12+crest*19;const i=(y*256+x)*4;im.data[i]=Math.min(255,k*.86);im.data[i+1]=Math.min(255,k*.98);im.data[i+2]=Math.min(255,k*1.05);im.data[i+3]=255;}c.putImageData(im,0,0);});rippleTex.uScale=3;rippleTex.vScale=68;water.diffuseTexture=rippleTex;
  // Blend adjacent biomes and shore/road colors without altering terrain heights.
- const palette={city:'#83c3a3',gummy:'#64ad7f',choco:'#ae8b71',snow:'#d2e5e9',lollipop:'#cc9bb9',jelly:'#aba1ce',coast:'#d9bc85',lab:'#9296bd'};
+ const palette={city:'#83c3a3',gummy:'#64ad7f',choco:'#ae8b71',snow:'#d2e5e9',lollipop:'#cc9bb9',jelly:'#aba1ce',coast:'#d9bc85',lab:'#9296bd',plaza:'#bba5bd',falls:'#a3cdd7',harbor:'#cbbd8d'};
  const hues=Object.fromEntries(Object.entries(palette).map(([k,v])=>[k,C.FromHexString(v)]));
  const sand=C.FromHexString('#e5cba0'),road=C.FromHexString('#d8c29e'),bank=C.FromHexString('#a5ab80'),rock=C.FromHexString('#9a806b'),snow=C.FromHexString('#edf6fa'),bridgeColor=C.FromHexString('#ad815b');
- function tint(x,z,y){const r=nearest(x,z),d=distance(x,z,r);let rr=0,gg=0,bb=0,total=0;for(const q of regions){const w=1-smooth(0,45,distance(x,z,q)-d),c=hues[q.kind];rr+=c.r*w;gg+=c.g*w;bb+=c.b*w;total+=w;}let c=new C(rr/total,gg/total,bb/total);const mix=(a,b,t)=>new C(a.r+(b.r-a.r)*t,a.g+(b.g-a.g)*t,a.b+(b.b-a.b)*t);if(r.kind==='snow'||r.kind==='choco'){const slope=Math.hypot(raw(x+GRID,z)-raw(x-GRID,z),raw(x,z+GRID)-raw(x,z-GRID))/(2*GRID);const stone=C.FromHexString(r.kind==='snow'?'#87929c':'#826750');c=mix(c,stone,smooth(.35,1.05,slope)*.68);if(r.kind==='snow')c=mix(c,snow,smooth(19,39,y)*(1-smooth(.65,1.45,slope)*.65));else c=mix(c,rock,smooth(15,35,y)*.55);}const rv=riverDistance(x,z),rw=riverWidth(z),bd=Math.min(...bridges.map(b=>Math.abs(z-b)));c=mix(c,bank,(1-smooth(rw,rw+12,rv))*.86);c=mix(c,road,1-smooth(5,10,roadDistance(x,z)));if(rv<rw+5&&bd<8)c=mix(c,bridgeColor,(1-smooth(rw,rw+5,rv))*(1-smooth(5,8,bd)));c=mix(c,sand,smooth(204,222,coastEdge(x,z)));const shade=.96+.035*Math.sin(x*.13)*Math.cos(z*.09)+.025*Math.sin(x*.31+z*.21);return [c.r*shade,c.g*shade,c.b*shade,1];}
+ function tint(x,z,y){const r=nearest(x,z),d=distance(x,z,r);let rr=0,gg=0,bb=0,total=0;for(const q of regions){const w=1-smooth(0,45,distance(x,z,q)-d),c=hues[q.kind];rr+=c.r*w;gg+=c.g*w;bb+=c.b*w;total+=w;}let c=new C(rr/total,gg/total,bb/total);const mix=(a,b,t)=>new C(a.r+(b.r-a.r)*t,a.g+(b.g-a.g)*t,a.b+(b.b-a.b)*t);if(r.kind==='snow'||r.kind==='choco'||r.kind==='falls'){const slope=Math.hypot(raw(x+GRID,z)-raw(x-GRID,z),raw(x,z+GRID)-raw(x,z-GRID))/(2*GRID);const stone=C.FromHexString(r.kind==='snow'?'#87929c':'#826750');c=mix(c,stone,smooth(.35,1.05,slope)*.68);if(r.kind==='snow'||r.kind==='falls')c=mix(c,snow,smooth(19,39,y)*(1-smooth(.65,1.45,slope)*.65));else c=mix(c,rock,smooth(15,35,y)*.55);}const rv=riverDistance(x,z),rw=riverWidth(z),bd=Math.min(...bridges.map(b=>Math.abs(z-b)));c=mix(c,bank,(1-smooth(rw,rw+12,rv))*.86);c=mix(c,road,1-smooth(5,10,roadDistance(x,z)));if(rv<rw+5&&bd<8)c=mix(c,bridgeColor,(1-smooth(rw,rw+5,rv))*(1-smooth(5,8,bd)));c=mix(c,sand,smooth(204,222,coastEdge(x,z)));const shade=.96+.035*Math.sin(x*.13)*Math.cos(z*.09)+.025*Math.sin(x*.31+z*.21);return [c.r*shade,c.g*shade,c.b*shade,1];}
  const seaTex=rippleTex.clone();seaTex.uScale=70;seaTex.vScale=70;const sea=B.MeshBuilder.CreateGround('island surrounding sea',{width:1400,height:1400},scene);sea.position.set(0,-.52,0);sea.material=mat('#528aab');sea.material.diffuseTexture=seaTex;sea.material.specularColor=new C(.38,.47,.51);sea.material.specularPower=48;sea.isPickable=false;sea.setEnabled(false);
  function terrain(x0,z0){const positions=[],indices=[],colors=[],normals=[],uvs=[];const count=100/GRID+1;for(let j=0;j<count;j++)for(let i=0;i<count;i++){const x=x0+i*GRID,z=z0+j*GRID,y=raw(x,z);positions.push(x,y,z);uvs.push(x/10,z/10);colors.push(...tint(x,z,y));}for(let j=0;j<count-1;j++)for(let i=0;i<count-1;i++){if(Math.abs(x0+i*GRID+GRID/2)<30&&Math.abs(z0+j*GRID+GRID/2)<30)continue;const a=j*count+i,b=a+1,c=a+count,d=c+1;indices.push(a,c,b,b,c,d);}// Shared normals from the same elevation grid avoid lighting seams across chunks.
  for(let i=0;i<positions.length;i+=3){const x=positions[i],z=positions[i+2],dx=(raw(x+GRID,z)-raw(x-GRID,z))/(2*GRID),dz=(raw(x,z+GRID)-raw(x,z-GRID))/(2*GRID),l=Math.hypot(dx,1,dz);normals.push(-dx/l,1/l,-dz/l);}
@@ -62,12 +66,13 @@
  function tree(g,x,z,kind,i){const y=height(x,z),h=3.5+(i%3)*.6;const base=Math.min(y,height(x-.42,z),height(x+.42,z),height(x,z-.42),height(x,z+.42))-.18;const m=kind==='gummy'?green:kind==='snow'?cream:kind==='choco'?brown:[pink,purple,gold][i%3];cylinder(g,'candy trunk',x,(base+y+h)/2,z,y+h-base,.68,.6,trunk);solid(g,x,z,.68,.68,base,y+h);if(kind==='lollipop'){const m1=cylinder(g,'lollipop',x,y+h,z,.5,3.1,3.1,m,12);m1.rotation.x=Math.PI/2;const m2=cylinder(g,'lollipop center',x,y+h,z-.27,.06,1.5,1.5,cream,12);m2.rotation.x=Math.PI/2;}else if(kind==='snow'){const pine=mat('#8eabc0');cylinder(g,'frosted tree lower',x,y+h-.55,z,2.65,3.25,0,pine,9);cylinder(g,'frosted tree upper',x,y+h+.55,z,2.8,2.65,0,cream,9);}else{const leaves=kind==='gummy'?[mat('#559b78'),mat('#76ba8d'),mat('#8bc5a1')]:kind==='choco'?[brown,mat('#af8b6d'),mat('#9c715a')]:[m,mat('#d8a6c3'),mat('#b3a0d4')];const crown=sphere(g,'gummy crown',x,y+h,z,3.1,leaves[i%3]);crown.scaling.set(1.05+(i%3)*.08,.84+(i%4)*.12,.95);const a=i*2.39996;const tuft=sphere(g,'gummy crown accent',x+Math.cos(a)*.88,y+h+.48,z+Math.sin(a)*.88,2,leaves[(i+1)%3]);tuft.scaling.set(1,.83,.94);}}
  function footprintHeights(x,z,w,d){const samples=[];for(const a of [-1,0,1])for(const b of [-1,0,1])samples.push(height(x+a*w/2,z+b*d/2));return {low:Math.min(...samples),high:Math.max(...samples)};}
  function foundation(g,x,z,w,d,top,m){const low=Math.min(top-.25,footprintHeights(x,z,w,d).low-.3);box(g,'grounded foundation',x,(low+top)/2,z,w,top-low,d,m);solid(g,x,z,w,d,low,top);}
- function hut(g,x,z,m,roof){const y=footprintHeights(x,z,6,5).high+.03;foundation(g,x,z,6,5,y,brown);box(g,'candy kiosk',x,y+1.5,z,6,3,5,m);solid(g,x,z,6,5,y,y+3);box(g,'frosting roof',x,y+3.15,z,6.4,.3,5.4,roof);box(g,'candy window',x,y+1.8,z-2.53,2.4,1.25,.08,cyan);box(g,'door trim',x+1.7,y+1,z-2.55,1.1,2,.09,dark);}
- for(const r of regions){if(r.kind==='city')continue;const g=group(r.x,r.z);for(let i=0;i<(r.kind==='gummy'||r.kind==='lollipop'?46:24);i++){const a=i*2.39996,rad=13+Math.sqrt(i)*5.4,x=r.x+Math.cos(a)*rad,z=r.z+Math.sin(a)*rad;if(roadDistance(x,z)<7||riverDistance(x,z)<riverWidth(z)+12||coastEdge(x,z)>210||Math.max(Math.abs(x),Math.abs(z))<43||pads.some(p=>Math.hypot(x-p.x,z-p.z)<7)||chests.some(p=>Math.hypot(x-p.x,z-p.z)<6)||grottoSites.some(q=>Math.hypot(x-q.x,z-q.z)<13)||regions.some(q=>Math.hypot(x-q.x,z-q.z)<13)|| (Math.abs(z-rail.z)<4&&x>rail.min-3&&x<rail.max+3))continue;tree(g,x,z,r.kind,i);}const y=height(r.x,r.z);
+ function hut(g,x,z,m,roof){if(coastEdge(x,z)>209||roadDistance(x,z)<8||riverDistance(x,z)<riverWidth(z)+13||pads.some(p=>Math.hypot(p.x-x,p.z-z)<8)||chests.some(p=>Math.hypot(p.x-x,p.z-z)<7))return;const y=footprintHeights(x,z,6,5).high+.03;foundation(g,x,z,6,5,y,brown);box(g,'candy kiosk',x,y+1.5,z,6,3,5,m);solid(g,x,z,6,5,y,y+3);box(g,'frosting roof',x,y+3.15,z,6.4,.3,5.4,roof);box(g,'candy window',x,y+1.8,z-2.53,2.4,1.25,.08,cyan);box(g,'door trim',x+1.7,y+1,z-2.55,1.1,2,.09,dark);}
+ for(const r of regions){if(r.kind==='city'||r.kind==='plaza')continue;const g=group(r.x,r.z);for(let i=0;i<(r.kind==='gummy'||r.kind==='lollipop'?46:24);i++){const a=i*2.39996,rad=13+Math.sqrt(i)*5.4,x=r.x+Math.cos(a)*rad,z=r.z+Math.sin(a)*rad;if([[-24,44],[24,44],[-40,16],[40,16]].some(([a,b])=>Math.abs(x-a)<7&&Math.abs(z-b)<7)||Math.hypot(x,z+82)<34||roadDistance(x,z)<7||riverDistance(x,z)<riverWidth(z)+12||coastEdge(x,z)>210||Math.max(Math.abs(x),Math.abs(z))<43||pads.some(p=>Math.hypot(x-p.x,z-p.z)<7)||chests.some(p=>Math.hypot(x-p.x,z-p.z)<6)||grottoSites.some(q=>Math.hypot(x-q.x,z-q.z)<13)||regions.some(q=>Math.hypot(x-q.x,z-q.z)<13)|| (Math.abs(z-rail.z)<4&&x>rail.min-3&&x<rail.max+3))continue;tree(g,x,z,r.kind,i);}const y=height(r.x,r.z);
  if(r.kind==='gummy'||r.kind==='lollipop'){hut(g,r.x+23,r.z+7,r.kind==='gummy'?green:pink,cream);hut(g,r.x-24,r.z-8,purple,cream);}
- if(r.kind==='snow'||r.kind==='choco')hut(g,r.x-20,r.z-10,r.kind==='snow'?cyan:brown,cream);
+ if(r.kind==='snow'||r.kind==='choco'||r.kind==='falls')hut(g,r.x-20,r.z-10,r.kind==='snow'?cyan:brown,cream);
+ if(r.kind==='lab'){for(let x=rail.min;x<=rail.max;x+=3){box(g,'licorice rail',x,height(x,rail.z)+.35,rail.z,3,.16,.32,dark);}}
  if(r.kind==='jelly'){hut(g,r.x+20,r.z+12,purple,cream);for(let i=0;i<12;i++){const x=r.x-20+i*3,z=r.z+23;box(g,'licorice rail',x,height(x,z)+.35,z,3,.16,.32,dark);if(i%2===0)cylinder(g,'rail support',x,height(x,z)+.16,z,.32,.22,.22,purple);} }
- if(r.kind==='coast'){hut(g,r.x+22,r.z+12,gold,cream);for(let i=0;i<4;i++){const x=r.x-30+i*8,z=r.z-20,gy=height(x,z);cylinder(g,'candy parasol pole',x,gy+1.2,z,2.4,.12,.12,trunk);cylinder(g,'candy parasol',x,gy+2.5,z,.5,3,.15,i%2?pink:cyan);}}
+ if(r.kind==='coast'||r.kind==='harbor'){hut(g,r.x+22,r.z+12,gold,cream);for(let i=0;i<4;i++){const x=r.x-30+i*8,z=r.z-20,gy=height(x,z);cylinder(g,'candy parasol pole',x,gy+1.2,z,2.4,.12,.12,trunk);cylinder(g,'candy parasol',x,gy+2.5,z,.5,3,.15,i%2?pink:cyan);}}
  if(r.kind==='lab'){hut(g,r.x+23,r.z+12,dark,cyan);hut(g,r.x-22,r.z+8,purple,dark);const x=r.x+20,z=r.z-20,gy=height(x,z);cylinder(g,'Sector X plinth',x,gy+.5,z,1,5,4,dark);solid(g,x,z,4,4,gy,gy+1);put(g,B.MeshBuilder.CreatePolyhedron('Sector X crystal',{type:1,size:3},scene),x,gy+4,z,cyan);}
  // A distinct, visible skyline feature in every region. Keep the roads, rail, pads and loot sites clear.
  const footprint=5;let landmark=null;
@@ -81,16 +86,16 @@
   if(r.kind==='choco'){box(g,'chocolate wafer tower',x,y+3.5,z,5,7,5,brown);solid(g,x,z,5,5,y,y+7);box(g,'wafer icing',x,y+7.3,z,5.3,.6,5.3,cream);solid(g,x,z,5.3,5.3,y+7,y+7.6);}
   if(r.kind==='snow'){cylinder(g,'frosting lodge tower',x,y+3,z,6,5,4,purple,8);solid(g,x,z,4,4,y,y+6);cylinder(g,'frosting spire',x,y+9,z,6,5,0,cream,8);}
   if(r.kind==='jelly'){box(g,'junction clock tower',x,y+3.5,z,4,7,4,purple);solid(g,x,z,4,4,y,y+7);sphere(g,'junction clock',x,y+6.1,z-2.05,1.7,cream);box(g,'junction roof',x,y+7.2,z,4.6,.4,4.6,dark);}
-  if(r.kind==='coast'){cylinder(g,'caramel lighthouse',x,y+4,z,8,4,2.8,gold,10);solid(g,x,z,3,3,y,y+8);cylinder(g,'lighthouse frosting cap',x,y+8.7,z,1.4,3.2,.3,cream,10);sphere(g,'lighthouse lamp',x,y+7.8,z,2,cyan);}
+  if(r.kind==='coast'||r.kind==='harbor'){cylinder(g,'caramel lighthouse',x,y+4,z,8,4,2.8,gold,10);solid(g,x,z,3,3,y,y+8);cylinder(g,'lighthouse frosting cap',x,y+8.7,z,1.4,3.2,.3,cream,10);sphere(g,'lighthouse lamp',x,y+7.8,z,2,cyan);}
  }
  // Landmark pole, not a blocking doorway.
  const sx=r.x+9,sz=r.z+9,sy=height(sx,sz);cylinder(g,'landmark pole',sx,sy+2,sz,4,.4,.4,cream);sphere(g,'landmark candy',sx,sy+4.2,sz,1.2,cyan);}
  for(const p of pads){const g=group(p.x,p.z);p.y=height(p.x,p.z);cylinder(g,'gummy bounce surface',p.x,p.y+.035,p.z,.07,4.1,4.1,pink,16);cylinder(g,'gummy bounce center',p.x,p.y+.075,p.z,.06,2.8,2.8,cream,16);}
- {const g=group(RIVER,0),positions=[],indices=[],normals=[],uvs=[];for(let z=-250;z<=250;z+=2.5){const center=riverCenter(z),width=riverWidth(z)+3.5;positions.push(center-width,-.25,z,center+width,-.25,z);normals.push(0,1,0,0,1,0);uvs.push(0,(z+250)/500,1,(z+250)/500);const n=positions.length/3;if(n>2)indices.push(n-4,n-2,n-3,n-3,n-2,n-1);}const data=new B.VertexData();Object.assign(data,{positions,indices,normals,uvs});const m=new B.Mesh('curved river surface',scene);data.applyToMesh(m);water.backFaceCulling=false;put(g,m,0,0,0,water);const foam=mat('#bcd8cd');foam.alpha=.22;for(let z=-220;z<=220;z+=10){if(bridges.some(b=>Math.abs(b-z)<15))continue;for(const k of [-1,1]){const x=riverCenter(z)+k*(riverWidth(z)+.8);if(height(x,z)>-.25)continue;const m=box(g,'river ripple',x,-.236,z,.10,.012,2.1,foam);m.rotation.y=Math.atan2(riverCenter(z+1)-riverCenter(z-1),2);}}}
- for(const z of bridges){const center=riverCenter(z),g=group(center,z),span=Math.ceil(riverWidth(z)+12);for(let j=-span;j<=span;j+=2){const x=center+j;for(const side of [-1,1]){const zz=z+side*5;box(g,'bridge railing',x,height(x,zz)+.55,zz,2,.14,.14,brown);if((j+span)%4===0)cylinder(g,'bridge post',x,height(x,zz)+.4,zz,.8,.15,.15,brown);}}}
+ for(const channel of [riverCenter,westRiver]){const g=group(channel(0),0),positions=[],indices=[],normals=[],uvs=[];for(let z=-250;z<=250;z+=2.5){const center=channel(z),width=riverWidth(z)+3.5;positions.push(center-width,-.25,z,center+width,-.25,z);normals.push(0,1,0,0,1,0);uvs.push(0,(z+250)/500,1,(z+250)/500);const n=positions.length/3;if(n>2)indices.push(n-4,n-2,n-3,n-3,n-2,n-1);}const data=new B.VertexData();Object.assign(data,{positions,indices,normals,uvs});const m=new B.Mesh('curved river surface',scene);data.applyToMesh(m);water.backFaceCulling=false;put(g,m,0,0,0,water);const foam=mat('#bcd8cd');foam.alpha=.22;for(let z=-220;z<=220;z+=10){if(bridges.some(b=>Math.abs(b-z)<15))continue;for(const k of [-1,1]){const x=channel(z)+k*(riverWidth(z)+.8);if(height(x,z)>-.25)continue;const m=box(g,'river ripple',x,-.236,z,.10,.012,2.1,foam);m.rotation.y=Math.atan2(channel(z+1)-channel(z-1),2);}}}
+ for(const channel of [riverCenter,westRiver])for(const z of bridges){const center=channel(z),g=group(center,z),span=Math.ceil(riverWidth(z)+12);for(let j=-span;j<=span;j+=2){const x=center+j;for(const side of [-1,1]){const zz=z+side*5;box(g,'bridge railing',x,height(x,zz)+.55,zz,2,.14,.14,pink);if((j+span)%4===0)cylinder(g,'bridge post',x,height(x,zz)+.4,zz,.8,.15,.15,pink);}}}
  // New scenery between destinations. Keep road corridors, rails, pads and existing loot clear.
  const sites=grottoSites.map(q=>({...q,r:8}));
- function clearSite(x,z,r){if(coastEdge(x,z)>207||Math.max(Math.abs(x),Math.abs(z))<40||roadDistance(x,z)<r+5||riverDistance(x,z)<r+riverWidth(z)+12)return false;
+ function clearSite(x,z,r){if(Math.hypot(x,z+82)<37||coastEdge(x,z)>207||Math.max(Math.abs(x),Math.abs(z))<40||roadDistance(x,z)<r+5||riverDistance(x,z)<r+riverWidth(z)+12)return false;
  if(Math.abs(z-rail.z)<r+6&&x>rail.min-5-r&&x<rail.max+5+r)return false;
  if(regions.some(q=>Math.hypot(x-q.x,z-q.z)<r+10)||pads.some(q=>Math.hypot(x-q.x,z-q.z)<r+8)||chests.some(q=>Math.hypot(x-q.x,z-q.z)<r+8))return false;
  if(boxes.some(b=>Math.abs(x-b.x)<r+b.w/2+2&&Math.abs(z-b.z)<r+b.d/2+2)||sites.some(q=>Math.hypot(x-q.x,z-q.z)<r+q.r+4))return false;
@@ -118,6 +123,23 @@
  else {cylinder(g,'candy sculpture pole',x,y+2.65,z,3.9,.8,.7,trunk);solid(g,x,z,.8,.8,y+.7,y+4.6);sphere(g,'roadside candy sculpture',x,y+4.9,z,3.6,m);}
  }
  for(const q of grottoSites)grotto(group(q.x,q.z),q.x,q.z,q.kind);
+ // X Plaza: separate circular hub with a frosted central monument and four walk-in shops.
+ {const g=group(0,-82),y=height(0,-82);cylinder(g,'plaza paving',0,y+.04,-82,.08,48,48,mat('#a59ba8'),48);
+ const ring=put(g,B.MeshBuilder.CreateTorus('plaza ring',{diameter:35,thickness:.24,tessellation:48},scene),0,y+.10,-82,cream);
+ box(g,'plaza sugar platform',0,y+.5,-82,9,1,7,brown);solid(g,0,-82,9,7,y,y+1);box(g,'plaza frosting',0,y+1.1,-82,9.4,.2,7.4,pink);solid(g,0,-82,9.4,7.4,y+1,y+1.2);
+ for(const k of [-1,1]){const m=box(g,'plaza X emblem',0,y+1.22,-82,5,.04,.65,cream);m.rotation.y=k*Math.PI/4;box(g,'plaza glow',k*4.52,y+.6,-82,.1,.22,3,cyan);}
+ for(const [i,x,z] of [[0,-15,-97],[1,15,-97],[2,-15,-67],[3,15,-67]])cabin(g,x,z,'plaza',i);
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*21,z=-82+Math.sin(a)*21;if(Math.abs(x)<5||Math.abs(z+82)<5)continue;const y=height(x,z);cylinder(g,'plaza lamp',x,y+1.4,z,2.8,.22,.22,dark);sphere(g,'plaza lamp globe',x,y+2.9,z,.65,cyan);}}
+ // Sugar City skyline: keep the original shops, add towers outside their footprint.
+ for(const [x,z,h,m] of [[-24,44,19,purple],[24,44,24,dark],[-40,16,15,pink],[40,16,17,green]]){const g=group(x,z),y=footprintHeights(x,z,9,9).high+.03;foundation(g,x,z,9,9,y,cream);box(g,'city tower',x,y+h/2,z,9,h,9,m);solid(g,x,z,9,9,y,y+h);box(g,'city roof crown',x,y+h+.3,z,9.4,.6,9.4,pink);for(let f=2;f<h-1;f+=2.4){for(const k of [-1,1]){box(g,'tower window band',x,y+f,z+k*4.53,7.2,.8,.08,cyan);box(g,'tower side window band',x+k*4.53,y+f,z,.08,.8,7.2,cyan);}}}
+ // Cascading frosting water follows terrain on the northern western mountainside.
+ {const g=group(-167,147),fall=mat('#68d8ed',true);fall.alpha=.78;fall.backFaceCulling=false;for(let k=0;k<3;k++){const pos=[],ind=[],uv=[],nor=[];for(let i=0;i<=18;i++){const z=164-i*2,x=-173+k*5+2*Math.sin(i*.4),y=height(x,z)+.16;pos.push(x-1.5,y,z,x+1.5,y,z);uv.push(0,i/4,1,i/4);const n=pos.length/3;if(n>2)ind.push(n-4,n-2,n-3,n-3,n-2,n-1);}B.VertexData.ComputeNormals(pos,ind,nor);const d=new B.VertexData();Object.assign(d,{positions:pos,indices:ind,normals:nor,uvs:uv});const m=new B.Mesh('frosting cascade',scene);d.applyToMesh(m);put(g,m,0,0,0,fall);} }
+ // Harbor and beach landmarks, using solid terrain foundations.
+ {const x=126,z=-177,g=group(x,z),y=height(x,z);for(let i=0;i<7;i++){cylinder(g,'harbor lighthouse stripe',x,y+1+i*1.6,z,1.6,4.6-i*.25,4.35-i*.25,i%2?cream:pink,16);}solid(g,x,z,4.5,4.5,y,y+11.2);sphere(g,'harbor beacon',x,y+11.7,z,2.4,cyan);cylinder(g,'harbor lantern cap',x,y+13,z,1.2,3.4,0,pink,12);}
+ // Boardwalks: two short wooden piers on the southern harbor shore.
+ for(const x of [113,135]){const g=group(x,-198);let z=-190;const top=Math.max(.12,height(x,z)+.07);for(let j=0;j<16;j++){const zz=z-j*1.2,y=top;box(g,'harbor boardwalk plank',x,y-.09,zz,3.2,.18,1.19,brown);solid(g,x,zz,3.2,1.19,y-.18,y);if(j%3===0)for(const k of [-1,1]){const xx=x+k*1.2,low=height(xx,zz)-.2;box(g,'harbor pier support',xx,(low+y)/2,zz,.24,Math.max(.1,y-low),.24,dark);}}}
+ // Cotton Cove tropical palms, using terrain heights rather than floating props.
+ for(const [x,z] of [[-170,-107],[-176,-125],[-132,-134],[-119,-117]]){if(riverDistance(x,z)<riverWidth(z)+12||roadDistance(x,z)<7||boxes.some(b=>Math.abs(b.x-x)<b.w/2+2&&Math.abs(b.z-z)<b.d/2+2))continue;const g=group(x,z),y=height(x,z);cylinder(g,'cove palm trunk',x,y+2.6,z,5.2,.48,.28,brown);solid(g,x,z,.5,.5,y,y+5.2);for(let j=0;j<6;j++){const a=j*Math.PI/3,m=sphere(g,'palm leaf',x+Math.cos(a)*1.2,y+5.05,z+Math.sin(a)*1.2,2.5,green);m.scaling.set(1,.13,.34);m.rotation.y=-a;}sphere(g,'palm crown',x,y+5.35,z,.7,gold);}
  // Neighborhoods: reserve buildable plots close to existing region roads, keeping
  // the original destinations and expedition identifiers intact.
  const townPlots=[];
@@ -126,7 +148,7 @@
   candidates.sort((a,b)=>a.score-b.score);let made=0;const g=group(r.x,r.z);
   for(const q of candidates){if(made>=4)break;const {x,z}=q;if(!clearSite(x,z,5))continue;sites.push({x,z,r:5});townPlots.push({name:t.name,x,z});cabin(g,x,z,r.kind,made);const y=footprintHeights(x,z,6,5).high+.03,h=3.1+(made%3)*.3;
    // Decorative gabled canopy only over the rear half; the original flat roof remains usable.
-   const roofMat=mat(({gummy:'#557e70',jelly:'#756b9c',lab:'#4b5778',coast:'#b48757',lollipop:'#aa7393',choco:'#875e49',snow:'#829ba9'})[r.kind]);
+   const roofMat=mat(({gummy:'#557e70',jelly:'#756b9c',lab:'#4b5778',coast:'#b48757',lollipop:'#aa7393',choco:'#875e49',snow:'#829ba9',falls:'#6696ac',harbor:'#bd8b68'})[r.kind]);
    for(const k of [-1,1]){const m=box(g,'town roof awning',x+k*1.56,y+h+.49,z+1.20,3.35,.16,2.6,roofMat);m.rotation.z=k*-.17;}
    const sign=box(g,'town shop fascia',x,y+2.66,z-2.68,2.8,.34,.15,roofMat);
    for(const k of [-1,1]){const xx=x+k*2.35,zz=z-3.6,gy=height(xx,zz);const planter=box(g,'town planter trim',xx,gy+.20,zz,.75,.40,.75,brown);sphere(g,'town planter bloom',xx,gy+.56,zz,.58,[green,pink,gold][made%3]);}
