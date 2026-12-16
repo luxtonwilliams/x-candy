@@ -126,3 +126,10 @@ Install the five files at the repository root. Real browser rendering and Chrome
 - Optional Jelly Burst, Star Pop and Crystal Swirl appearances keep the original settings IDs for compatibility. Existing hand attachment, character animations, game rules, inventory, towns and save data are unchanged.
 - Upload alpha-art.js, index.html and README.md over V1.0.1. The updated script cache tag loads the new art. No additional dependencies. This does not add separate playable powers or realistic firearm models.
 - Node syntax and mocked Babylon model construction tested; real visual alignment, appearance and FPS require browser playtesting.
+
+
+## V1.0.3 — Turnaround-inspired candy art
+- Existing Gumball model receives red and violet accents while keeping its original geometry. Chocolate, Soda/Frosting and optional Jelly Burst receive raised candy segments, drips, translucent reservoirs, fizz bubbles and X candy badges, inspired by the supplied turnaround GIFs. All remain stylized fantasy candy props, not exact replicas.
+- Existing IDs, hand attachment, other appearances, gameplay, and saved progress are unchanged. Jelly Burst remains an optional cosmetic.
+- Upload alpha-art.js, index.html and README.md over V1.0.2. No new dependencies.
+- Node syntax and mocked geometry construction checked. Actual rendering, alignment and FPS require playtesting.
