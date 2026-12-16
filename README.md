@@ -119,3 +119,10 @@ Install the five files at the repository root. Real browser rendering and Chrome
 - Five town neighborhoods use 16 new enterable plots: Gummy Gardens (3), Jelly Junction (4), X Plaza (4), Caramel Harbor (3), Cocoa Crossing (2). Some procedural cabins are replaced by reserved town plots. The full map uses these town labels; expedition discovery and saved records keep the original eight region names.
 - Original Gumball dispenser art, distinct Chocolate, Frosting and Rainbow props, plus three optional cosmetic appearances in Lobby > Settings. The imported right-hand transform is used to place the player prop, with legacy rig fallback. Existing magical visual effects have distinct abstract silhouettes. Match rules, inventory, movement and progression are unchanged.
 - Tested with Node syntax checks and mocked geometry/model construction. Real Babylon rendering, visual attachment alignment and FPS require browser playtesting.
+
+
+## V1.0.2 — Candy Collection Art
+- Art-only update inspired by the supplied graphics sheet. Six revised fictional candy props feature distinct rounded silhouettes, colorful candy reservoirs, layered trim and glossy materials. The supplied Gumball model is untouched.
+- Optional Jelly Burst, Star Pop and Crystal Swirl appearances keep the original settings IDs for compatibility. Existing hand attachment, character animations, game rules, inventory, towns and save data are unchanged.
+- Upload alpha-art.js, index.html and README.md over V1.0.1. The updated script cache tag loads the new art. No additional dependencies. This does not add separate playable powers or realistic firearm models.
+- Node syntax and mocked Babylon model construction tested; real visual alignment, appearance and FPS require browser playtesting.

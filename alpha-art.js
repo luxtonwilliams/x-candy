@@ -6,22 +6,53 @@ function library(B,scene){if(cache.has(scene))return cache.get(scene);const base
 function piece(B,scene,key,parent,x=0,y=0,z=0){const m=library(B,scene)[key].clone('Alpha '+key,parent);m.parent=parent;m.position.set(x,y,z);m.isPickable=false;m.setEnabled(true);return m;}
 // The supplied gumball dispenser remains unique. Other silhouettes are fictional candy props.
 const finishes=new WeakMap();
-function finish(B,scene,hex){let m=finishes.get(scene);if(!m){m=new Map();finishes.set(scene,m);}if(!m.has(hex)){const a=new B.StandardMaterial('Candy finish '+hex,scene);a.diffuseColor=B.Color3.FromHexString(hex);a.specularColor=new B.Color3(.18,.18,.18);m.set(hex,a);}return m.get(hex);}
+function finish(B,scene,hex){let m=finishes.get(scene);if(!m){m=new Map();finishes.set(scene,m);}if(!m.has(hex)){const a=new B.StandardMaterial('Candy finish '+hex,scene);a.diffuseColor=B.Color3.FromHexString(hex);a.specularColor=new B.Color3(.42,.42,.42);a.specularPower=64;m.set(hex,a);}return m.get(hex);}
 const styles=['gumblast','chocosplash','frostfreeze','rainbowpulse','lemonlantern','starwand','licoriceloop'];
 function toy(B,scene,parent,id='gumblast'){const holder=new B.TransformNode('Candy collectible '+id,scene);holder.parent=parent;
  if(id==='gumblast'){piece(B,scene,'toy',holder);piece(B,scene,'glass',holder);return holder;}
+ // Art-only silhouettes: rounded candy shells, colorful reservoirs, glossy candy trim.
  const make=(kind,n,opts,x,y,z,color)=>{const m=B.MeshBuilder['Create'+kind](n,opts,scene);m.parent=holder;m.position.set(x,y,z);m.material=finish(B,scene,color);m.isPickable=false;return m;};
- const ball=(n,x,y,z,d,col)=>make('Sphere',n,{diameter:d,segments:8},x,y,z,col);
- const block=(n,x,y,z,w,h,d,col)=>make('Box',n,{width:w,height:h,depth:d},x,y,z,col);
- const ring=(n,x,y,z,d,t,col)=>make('Torus',n,{diameter:d,thickness:t,tessellation:16},x,y,z,col);
- const crystal=(n,x,y,z,d,col)=>make('Polyhedron',n,{type:1,size:d},x,y,z,col);
- const grip=(col)=>ball('rounded candy handle',0,-.14,-.05,.24,col).scaling.set(.70,1.45,.72);
- if(id==='chocosplash'){grip('#56362c');const body=block('chocolate wafer stack',0,.02,.03,.30,.26,.46,'#805039');for(let i=0;i<3;i++)block('wafer cream layer',0,.11-i*.08,.03,.32,.025,.47,'#ffe1b3');ball('caramel swirl',0,.02,.30,.21,'#deaa62');}
- else if(id==='frostfreeze'){grip('#537a9f');const ice=crystal('icy snow jewel',0,.08,.09,.25,'#9ee8f9');ice.scaling.set(.85,.85,1.4);for(let i=0;i<4;i++){const a=i*Math.PI/2;ball('snow petals',Math.cos(a)*.16,.08+Math.sin(a)*.16,.09,.12,'#e9f6ff');}ball('blue crystal base',0,-.02,-.10,.20,'#657fae');}
- else if(id==='rainbowpulse'){grip('#8654af');for(let i=0;i<3;i++){const m=ring('rainbow loop',0,.09,.06+i*.10,.36-i*.055,.05,['#ef86b5','#f0c870','#78dfcc'][i]);m.rotation.x=Math.PI/2;}ball('rainbow center',0,.09,.17,.16,'#bca2f5');}
- else if(id==='lemonlantern'){grip('#708e58');const b=ball('lemon lantern',0,.10,.10,.36,'#f3d76b');b.scaling.set(.9,1.2,.9);for(let i=0;i<3;i++)ring('lemon decorative rib',0,.02+i*.09,.10,.31,.025,'#fff0a6');}
- else if(id==='starwand'){grip('#5d83b8');const star=crystal('star candy',0,.12,.12,.25,'#ffd77a');star.scaling.set(1.2,1.2,.5);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ball('star decoration',Math.cos(a)*.20,.12+Math.sin(a)*.20,.12,.11,'#fff0bb');}}
- else {grip('#4b3e64');const loop=ring('licorice loop',0,.10,.13,.42,.085,'#8151a2');loop.rotation.x=Math.PI/2;for(let i=0;i<4;i++){const a=i*Math.PI/2;ball('licorice sugar beads',Math.cos(a)*.20,.10+Math.sin(a)*.20,.13,.09,'#e7a3ce');}}
+ const oval=(n,x,y,z,w,h,d,col)=>{const m=make('Sphere',n,{diameter:1,segments:10},x,y,z,col);m.scaling.set(w,h,d);return m;};
+ const bead=(n,x,y,z,d,col)=>oval(n,x,y,z,d,d,d,col);
+ const ring=(n,x,y,z,d,t,col)=>{const m=make('Torus',n,{diameter:d,thickness:t,tessellation:16},x,y,z,col);m.rotation.x=Math.PI/2;return m;};
+ const jewel=(n,x,y,z,w,h,d,col)=>{const m=make('Polyhedron',n,{type:1,size:1},x,y,z,col);m.scaling.set(w,h,d);return m;};
+ const handle=col=>oval('soft candy handle',0,-.12,-.035,.12,.24,.13,col);
+ const accent=(x,y,z,col)=>oval('glossy sugar accent',x,y,z,.045,.07,.19,col);
+ if(id==='chocosplash'){
+  handle('#59352e');oval('chocolate caramel shell',0,.035,.10,.27,.24,.57,'#985a36');
+  oval('chocolate icing',0,.103,.085,.23,.12,.48,'#d39152');
+  for(let i=0;i<3;i++)ring('wafer cream stripe',0,.035,.04+i*.13,.235,.032,'#fbd9a1');
+  oval('caramel candy dome',0,.035,.38,.27,.24,.12,'#f3ad5e');accent(.13,.045,.13,'#ffdb9c');accent(-.13,.045,.13,'#ffdb9c');
+ }else if(id==='frostfreeze'){
+  handle('#286887');oval('soda ice shell',0,.035,.12,.25,.20,.54,'#168fcb');
+  oval('icy soda reservoir',0,.145,.10,.20,.19,.32,'#8defff');
+  ring('white sugar trim',0,.035,.30,.24,.045,'#e5faff');
+  oval('frozen candy dome',0,.035,.38,.25,.23,.13,'#51c9f8');
+  for(let i=0;i<3;i++)bead('fizz bubble',0,.21,.02+i*.10,.055,'#e3fbff');
+  accent(.123,.04,.10,'#e5faff');accent(-.123,.04,.10,'#e5faff');
+ }else if(id==='rainbowpulse'){
+  handle('#4e2c88');oval('rainbow candy shell',0,.04,.10,.28,.25,.49,'#8650dd');
+  for(let i=0;i<3;i++)ring('rainbow sweet stripe',0,.04,.11+i*.09,.26,.038,['#f97bb6','#ffe477','#6fe9de'][i]);
+  oval('rainbow sugar dome',0,.04,.35,.25,.23,.13,'#edbaff');
+  jewel('rainbow jewel',0,.17,.05,.09,.10,.14,'#fff0ff');accent(.14,.05,.01,'#f9b7ec');accent(-.14,.05,.01,'#f9b7ec');
+ }else if(id==='lemonlantern'){
+  handle('#427c48');oval('jelly candy shell',0,.04,.09,.30,.24,.47,'#9bd92e');
+  oval('lime jelly capsule',0,.11,.14,.23,.23,.34,'#d7fa68');
+  ring('lime candy stripe',0,.045,.29,.28,.04,'#f4ffd5');
+  oval('lime sugar dome',0,.045,.35,.28,.25,.13,'#61c852');
+  for(let i=0;i<2;i++)bead('lemon sugar bead',0,.22,.04+i*.10,.075,'#ffffac');
+ }else if(id==='starwand'){
+  handle('#6b579c');oval('white candy shell',0,.035,.115,.24,.21,.58,'#f8f1ff');
+  oval('pink icing panel',0,.115,.10,.21,.10,.40,'#f14aa0');
+  oval('star candy dome',0,.04,.40,.22,.22,.13,'#f69fd9');
+  ring('purple sugar trim',0,.04,.31,.22,.035,'#8455d1');
+  jewel('star sugar decoration',0,.18,.10,.09,.10,.09,'#ffdc72');accent(.12,.035,.10,'#ed5cab');accent(-.12,.035,.10,'#ed5cab');
+ }else{
+  handle('#4b315f');oval('licorice candy shell',0,.045,.12,.24,.22,.57,'#7c3caf');
+  for(let i=0;i<3;i++)ring('licorice sugar swirl',0,.045,.04+i*.12,.23,.038,i%2?'#f1b7fb':'#ae6bdb');
+  oval('crystal candy dome',0,.045,.39,.25,.23,.13,'#d895ff');
+  jewel('violet sugar crystal',0,.16,.12,.10,.10,.18,'#efbaff');accent(.12,.04,.12,'#f5c6ff');accent(-.12,.04,.12,'#f5c6ff');
+ }
  return holder;}
 function robot(B,scene,parent,withToy=true,style='gumblast'){const holder=new B.TransformNode('Alpha X-Racer competitor',scene);holder.parent=parent;piece(B,scene,'core',holder);const r=piece(B,scene,'armR',holder,.245,1.191,0),l=piece(B,scene,'armL',holder,-.245,1.191,0),a=piece(B,scene,'legR',holder,.123,.785,0),b=piece(B,scene,'legL',holder,-.123,.785,0);if(withToy){const t=toy(B,scene,r,style);t.position.set(0,-.45,.045);t.scaling.set(.8,.8,.8);}return{holder,walk(t,gesture){const swing=Math.sin(t)*.38;a.rotation.x=swing;b.rotation.x=-swing;l.rotation.x=swing*.65;r.rotation.x=gesture??(-swing*.65);}};}
 root.XCandyAlphaArt={robot,toy,styles};
