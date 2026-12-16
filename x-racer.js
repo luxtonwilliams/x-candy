@@ -2,7 +2,7 @@
 (function(root){'use strict';
 root.XCandyRacer=function(B,scene,avatar,legacy,onReady){
  const holder=new B.TransformNode('X-Racer visual holder',scene);holder.parent=avatar;
- let ready=false,groups=new Map(),current=null,appearance={},imported=[],mats=new Map(),failed=false;
+ let ready=false,groups=new Map(),current=null,appearance={},imported=[],mats=new Map(),failed=false,handNode=null,handBone=null,handMesh=null;
  const paletteMap={Dragonfruit:'hood',Raspberry:'berry',Lagoon:'cyan','Tidal seam':'hair',Midnight:'pants',Vanilla:'cream',Porcelain:'skin'};
  function apply(s){appearance=s||{};if(!ready)return;for(const [m,base] of mats){const hex=appearance.palette?.[paletteMap[m.name]];m.albedoColor=hex?B.Color3.FromHexString(hex).toLinearSpace():base.clone();}}
  function select(name){const next=groups.get(name)||groups.get('Idle');if(!next||next===current)return; if(current)current.stop();current=next;next.start(name!=='Jump',1,next.from,next.to);}
@@ -12,6 +12,7 @@ root.XCandyRacer=function(B,scene,avatar,legacy,onReady){
    const nodes=[...result.meshes,...(result.transformNodes||[])];
    for(const n of nodes)if(!n.parent)n.parent=holder;
    imported=result.meshes.filter(m=>m.getTotalVertices()>0);
+   handNode=nodes.find(n=>n.name==='Hand.R')||null;handBone=(result.skeletons||[]).flatMap(s=>s.bones||[]).find(b=>b.name==='Hand.R')||null;handMesh=imported.find(m=>m.skeleton)||null;
    groups=new Map(result.animationGroups.map(g=>[g.name,g]));
    if(!imported.length||!['Idle','Walk','Run','Jump'].every(n=>groups.has(n)))throw Error('Incomplete X-Racer model');
    for(const g of groups.values()){g.stop();for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=.15;}}
@@ -19,6 +20,7 @@ root.XCandyRacer=function(B,scene,avatar,legacy,onReady){
    ready=true;apply(appearance);select('Idle');for(const m of legacy)m.isVisible=false;onReady?.();
   }catch(e){failed=true;ready=false;holder.setEnabled(false);for(const g of groups.values())g.stop();for(const m of legacy)m.isVisible=true;console.warn('X-Racer unavailable; using original Candy Bot.',e);}}
  function update(p,playing,dt){if(!ready)return;const swim=playing&&p.swimming,glide=playing&&p.gliding;const move=playing&&p.moving;const name=swim?(move?'Walk':'Idle'):glide?'Idle':playing&&!p.grounded?'Jump':move?(p.sprinting?'Run':'Walk'):'Idle';select(name);const lean=swim?(move?.88:.12):glide?.30:0;const y=swim&&move?.53:0;const mix=1-Math.exp(-dt*10);holder.rotation.x+=(lean-holder.rotation.x)*mix;holder.position.y+=(y-holder.position.y)*mix;}
- return {load,apply,update,meshes:()=>ready?imported:[],ready:()=>ready,failed:()=>failed};
+ function handPosition(){if(!ready)return null;try{if(handNode){handNode.computeWorldMatrix?.(true);return handNode.getAbsolutePosition().clone();}if(handBone&&handMesh)return handBone.getAbsolutePosition(handMesh);}catch(e){}return null;}
+ return {load,apply,update,handPosition,meshes:()=>ready?imported:[],ready:()=>ready,failed:()=>failed};
 };
 })(globalThis);

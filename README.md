@@ -112,3 +112,10 @@ Install index.html, world.js, locker.js and README.md over V0.9.7. The original 
 Based on the supplied X-Racer-360 GLB and V0.9.8. This is a cosmetic player model update, not a change to match rules, collisions or controls. The new body GLB omits the built-in display prop so that the existing game equipment is separate. Original body geometry, skeleton and seven clips are preserved; Idle, Walk, Run and Jump are connected to the character's visual states. Swimming and gliding use approximate poses because the provided model has no dedicated clips for them. Existing locker colors are mapped to the new materials; the existing save schema is unchanged. The original Candy Bot stays available if GLB loading fails. The Babylon glTF loader requires the same CDN access as the game engine.
 
 Install the five files at the repository root. Real browser rendering and Chromebook FPS must be verified on-device.
+
+
+## V1.0.1 — Towns and candy art
+- Sugar City uses natural ground grain, muted sandstone, softer facades, layered foliage and planted borders; all original shop and collision definitions are retained.
+- Five town neighborhoods use 16 new enterable plots: Gummy Gardens (3), Jelly Junction (4), X Plaza (4), Caramel Harbor (3), Cocoa Crossing (2). Some procedural cabins are replaced by reserved town plots. The full map uses these town labels; expedition discovery and saved records keep the original eight region names.
+- Original Gumball dispenser art, distinct Chocolate, Frosting and Rainbow props, plus three optional cosmetic appearances in Lobby > Settings. The imported right-hand transform is used to place the player prop, with legacy rig fallback. Existing magical visual effects have distinct abstract silhouettes. Match rules, inventory, movement and progression are unchanged.
+- Tested with Node syntax checks and mocked geometry/model construction. Real Babylon rendering, visual attachment alignment and FPS require browser playtesting.

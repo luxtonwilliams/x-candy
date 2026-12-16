@@ -31,7 +31,8 @@
  function height(x,z){const a=Math.floor(x/GRID)*GRID,b=Math.floor(z/GRID)*GRID,u=(x-a)/GRID,v=(z-b)/GRID;const p=raw(a,b),q=raw(a+GRID,b),r=raw(a,b+GRID),s=raw(a+GRID,b+GRID);return u+v<=1?p+(q-p)*u+(r-p)*v:s+(r-s)*(1-u)+(q-s)*(1-v);}
  const pads=[{x:140,z:101},{x:163,z:124},{x:-65,z:-135},{x:-164,z:-101}];
  const chests=regions.flatMap(r=>r.kind==='city'?[]:[{x:r.x+14,z:r.z+12},{x:r.x-14,z:r.z-12}]);
- const core={LIMIT,GRID,SIZE,RIVER,riverCenter,riverWidth,riverDistance,rail,coastEdge,regions,roads,bridges,raw,height,nearest,roadDistance,pads,chests};if(typeof module!=='undefined'&&module.exports){module.exports=core;return;}root.XCandyIslandCore=core;
+ const towns=[{kind:'gummy',name:'Gummy Gardens'},{kind:'jelly',name:'Jelly Junction'},{kind:'lab',name:'X Plaza'},{kind:'coast',name:'Caramel Harbor'},{kind:'choco',name:'Cocoa Crossing'}];
+ const core={towns,LIMIT,GRID,SIZE,RIVER,riverCenter,riverWidth,riverDistance,rail,coastEdge,regions,roads,bridges,raw,height,nearest,roadDistance,pads,chests};if(typeof module!=='undefined'&&module.exports){module.exports=core;return;}root.XCandyIslandCore=core;
  root.XCandyIsland=function(B,scene,city){const C=B.Color3,tiles=[],groups=[],boxes=[],materials={};let enabled=false;
  function mat(hex,glow=false){const key=hex+glow;if(!materials[key]){const m=new B.StandardMaterial('island '+key,scene);m.diffuseColor=C.FromHexString(hex);m.specularColor=new C(.06,.06,.06);if(glow)m.emissiveColor=m.diffuseColor.scale(.5);materials[key]=m;}return materials[key];}
  const terrainMat=mat('#ffffff'),cream=mat('#fff1db'),trunk=mat('#e9d1c0'),pink=mat('#ec79b6'),green=mat('#55be95'),purple=mat('#a47cda'),cyan=mat('#64e3ee',true),dark=mat('#59456e'),gold=mat('#efbd65'),brown=mat('#875b49'),water=mat('#75cadd');water.alpha=.83;water.diffuseColor=C.FromHexString('#438d99');water.specularColor=new C(.38,.47,.48);water.specularPower=36;terrainMat.backFaceCulling=false;
@@ -117,6 +118,20 @@
  else {cylinder(g,'candy sculpture pole',x,y+2.65,z,3.9,.8,.7,trunk);solid(g,x,z,.8,.8,y+.7,y+4.6);sphere(g,'roadside candy sculpture',x,y+4.9,z,3.6,m);}
  }
  for(const q of grottoSites)grotto(group(q.x,q.z),q.x,q.z,q.kind);
+ // Neighborhoods: reserve buildable plots close to existing region roads, keeping
+ // the original destinations and expedition identifiers intact.
+ const townPlots=[];
+ for(const t of towns){const r=regions.find(q=>q.kind===t.kind),candidates=[];
+  for(let dz=-55;dz<=55;dz+=3)for(let dx=-55;dx<=55;dx+=3){const x=r.x+dx,z=r.z+dz,d=Math.hypot(dx,dz);if(d<16||d>58)continue;const rd=roadDistance(x,z);if(rd<11||rd>27)continue;candidates.push({x,z,score:d+rd*.7});}
+  candidates.sort((a,b)=>a.score-b.score);let made=0;const g=group(r.x,r.z);
+  for(const q of candidates){if(made>=4)break;const {x,z}=q;if(!clearSite(x,z,5))continue;sites.push({x,z,r:5});townPlots.push({name:t.name,x,z});cabin(g,x,z,r.kind,made);const y=footprintHeights(x,z,6,5).high+.03,h=3.1+(made%3)*.3;
+   // Decorative gabled canopy only over the rear half; the original flat roof remains usable.
+   const roofMat=mat(({gummy:'#557e70',jelly:'#756b9c',lab:'#4b5778',coast:'#b48757',lollipop:'#aa7393',choco:'#875e49',snow:'#829ba9'})[r.kind]);
+   for(const k of [-1,1]){const m=box(g,'town roof awning',x+k*1.56,y+h+.49,z+1.20,3.35,.16,2.6,roofMat);m.rotation.z=k*-.17;}
+   const sign=box(g,'town shop fascia',x,y+2.66,z-2.68,2.8,.34,.15,roofMat);
+   for(const k of [-1,1]){const xx=x+k*2.35,zz=z-3.6,gy=height(xx,zz);const planter=box(g,'town planter trim',xx,gy+.20,zz,.75,.40,.75,brown);sphere(g,'town planter bloom',xx,gy+.56,zz,.58,[green,pink,gold][made%3]);}
+   made++;}
+ }
  // Deterministic clusters in gaps between the original region centers.
  for(let z=-200;z<=200;z+=24)for(let x=-200;x<=200;x+=24){const j=Math.round((x+200)/24)+Math.round((z+200)/24)*17;const xx=x+Math.sin(j*2.39)*7,zz=z+Math.cos(j*1.87)*7;if(!clearSite(xx,zz,5))continue;const k=nearest(xx,zz).kind,g=group(xx,zz);sites.push({x:xx,z:zz,r:5});if(j%4===0)cabin(g,xx,zz,k,j);else if(j%4===1)attraction(g,xx,zz,k,j);else {g.detailOnly=true;tree(g,xx,zz,k,j);for(let a=0;a<3;a++){const tx=xx+Math.cos(a*2.1)*3.6,tz=zz+Math.sin(a*2.1)*3.6;tree(g,tx,tz,k,j+a);}}}
  // Add distinctive small attractions near each region, using the same clearance rules.
@@ -137,5 +152,5 @@
  function setEnabled(on){enabled=on;sea.setEnabled(on);if(!on)for(const m of wakes)m.setEnabled(false);for(const t of tiles)t.m.setEnabled(on);for(const g of groups){g.on=false;for(const m of g.nearMeshes)m.setEnabled(false);for(const m of g.farMeshes)m.setEnabled(on);}lastX=Infinity;lastZ=Infinity;if(on)city.setEnabled(true,true);}
  const cellSize=32,spatial=new Map();for(const b of boxes){const key=Math.floor(b.x/cellSize)+','+Math.floor(b.z/cellSize);if(!spatial.has(key))spatial.set(key,[]);spatial.get(key).push(b);}
  function nearby(p){const out=[];for(let iz=Math.floor((p.z-28)/cellSize);iz<=Math.floor((p.z+28)/cellSize);iz++)for(let ix=Math.floor((p.x-28)/cellSize);ix<=Math.floor((p.x+28)/cellSize);ix++)for(const b of spatial.get(ix+','+iz)||[])if(Math.abs(b.x-p.x)<28&&Math.abs(b.z-p.z)<28)out.push(b);if(Math.abs(p.x)<55&&Math.abs(p.z)<55)out.push(...city.boxes);return out;}
- return{setEnabled,update,animate,nearby,boxes:boxes.concat(city.boxes),height,pads,chests:chests.map(q=>({...q,y:height(q.x,q.z)})),limit:LIMIT,riverX:RIVER,rail,waterAt:(x,z)=>height(x,z)<-.55&&((riverDistance(x,z)<riverWidth(z)+3.5&&Math.abs(z)<250)||coastEdge(x,z)>218)};};
+ return{townPlots,setEnabled,update,animate,nearby,boxes:boxes.concat(city.boxes),height,pads,chests:chests.map(q=>({...q,y:height(q.x,q.z)})),limit:LIMIT,riverX:RIVER,rail,waterAt:(x,z)=>height(x,z)<-.55&&((riverDistance(x,z)<riverWidth(z)+3.5&&Math.abs(z)<250)||coastEdge(x,z)>218)};};
 })(globalThis);

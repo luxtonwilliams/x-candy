@@ -2,10 +2,10 @@
 (function(root){'use strict';
 const streets=[{x:0,z:0,w:9,d:60},{x:-17.25,z:5,w:25.5,d:7},{x:17.25,z:5,w:25.5,d:7}];
 const shops=[
- {x:-19,z:-5,w:9,d:8,name:'GUMMY MART',color:'#65cba6',accent:'#287b6b',roof:'#a5efd0',height:3.30,kind:'gummy'},
- {x:19,z:-5,w:9,d:8,name:'FIZZ CAFE',color:'#59bce0',accent:'#286d9c',roof:'#d9f6ff',height:3.10,kind:'fizz'},
+ {x:-19,z:-5,w:9,d:8,name:'GUMMY MART',color:'#73ac96',accent:'#287b6b',roof:'#a5efd0',height:3.30,kind:'gummy'},
+ {x:19,z:-5,w:9,d:8,name:'FIZZ CAFE',color:'#72a9ba',accent:'#286d9c',roof:'#d9f6ff',height:3.10,kind:'fizz'},
  {x:-19,z:17,w:9,d:8,name:'CHOCO BAKERY',color:'#b78262',accent:'#694239',roof:'#fff1de',height:3.55,kind:'choco'},
- {x:19,z:17,w:9,d:8,name:'X CANDY LAB',color:'#a77be0',accent:'#493b80',roof:'#554784',height:3.70,kind:'lab'}];
+ {x:19,z:17,w:9,d:8,name:'X CANDY LAB',color:'#9082b8',accent:'#493b80',roof:'#554784',height:3.70,kind:'lab'}];
 const boxes=[],sol=(x,z,w,d,bottom,top)=>{const b={x,z,w,d,bottom,top};boxes.push(b);return b;};
 const plans=shops.map(s=>{const {x,z,w,d}=s,t=.35,h=s.height,door=2.5,front=(w-door)/2;
  const parts=[sol(x-w/2+t/2,z,t,d,0,h),sol(x+w/2-t/2,z,t,d,0,h),sol(x,z+d/2-t/2,w-2*t,t,0,h),sol(x-(door+front)/2,z-d/2+t/2,front,t,0,h),sol(x+(door+front)/2,z-d/2+t/2,front,t,0,h),sol(x,z-d/2+t/2,door,t,2.45,h),sol(x,z,w,d,h,h+.25)];
@@ -31,10 +31,11 @@ root.XCandyCity=function(B,scene){const C=B.Color3,all=[],casters=[],backdrop=[]
  function volume(name,b,m){return box(name,b.x,(b.bottom+b.top)/2,b.z,b.w,b.top-b.bottom,b.d,m,true);}
  function ground(name,x,z,w,d,m,y=.013){return box(name,x,y,z,w,.024,d,m);}
  function texture(name,base,paint,tiles=1){const t=new B.DynamicTexture(name,{width:256,height:256},scene,true);const c=t.getContext();c.fillStyle=base;c.fillRect(0,0,256,256);paint(c);t.update();t.uScale=tiles;t.vScale=tiles;const m=new B.StandardMaterial(name,scene);m.diffuseTexture=t;m.specularColor=new C(.04,.04,.04);return m;}
- const turf=texture('city sprinkle turf','#83c9aa',c=>{for(let i=0;i<65;i++){let x=(i*47+19)%256,y=(i*97+31)%256;c.fillStyle=i%2?'#78bc9f':'#91d4b6';c.fillRect(x,y,5+i%5,2+i%3);}},5);
- const road=texture('wafer road','#c8a79b',c=>{for(let i=0;i<200;i++){c.fillStyle=i%2?'#c3a195':'#d1b2a2';c.fillRect((i*43)%256,(i*73)%256,2,2);}},4);
- const paving=texture('biscuit paving','#f3dfc6',c=>{c.strokeStyle='#d7bca7';c.lineWidth=2;for(let y=0;y<256;y+=64){c.beginPath();c.moveTo(0,y);c.lineTo(256,y);c.stroke();for(let x=(y/64%2)*32;x<256;x+=64){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+64);c.stroke();}}},2);
- const brick=texture('chocolate brick','#ad7358',c=>{c.strokeStyle='#83513e';c.lineWidth=3;for(let y=0;y<256;y+=43){c.beginPath();c.moveTo(0,y);c.lineTo(256,y);c.stroke();for(let x=(Math.floor(y/43)%2)*42;x<256;x+=84){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+43);c.stroke();}}});
+ // Match the island's muted natural palette and layered surface grain.
+ const turf=texture('city natural turf','#83c3a3',c=>{const im=c.createImageData(256,256);for(let y=0;y<256;y++)for(let x=0;x<256;x++){const u=x*Math.PI/128,v=y*Math.PI/128,n=Math.sin(u*3+Math.cos(v*2))*Math.cos(v*4)+.5*Math.sin(u*8-v*6)+.22*Math.sin(u*19+v*27)*Math.cos(u*31-v*17),k=(233+n*13)/255,i=(y*256+x)*4;im.data[i]=131*k;im.data[i+1]=195*k;im.data[i+2]=163*k;im.data[i+3]=255;}c.putImageData(im,0,0);},6);
+ const road=texture('city sandstone avenue','#c8b59a',c=>{for(let i=0;i<900;i++){c.fillStyle=i%2?'#bca88f':'#d6c4aa';c.globalAlpha=.48;c.fillRect((i*43)%256,(i*73)%256,2+i%3,1+i%2);}c.globalAlpha=1;},5);
+ const paving=texture('biscuit paving','#e5d9c7',c=>{c.strokeStyle='#c2b39e';c.lineWidth=1.5;for(let y=0;y<256;y+=48){c.beginPath();c.moveTo(0,y);c.lineTo(256,y);c.stroke();for(let x=(Math.floor(y/48)%2)*24;x<256;x+=48){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+48);c.stroke();}}},3);
+ const brick=texture('chocolate brick','#a67c65',c=>{c.strokeStyle='#86604d';c.lineWidth=2;for(let y=0;y<256;y+=43){c.beginPath();c.moveTo(0,y);c.lineTo(256,y);c.stroke();for(let x=(Math.floor(y/43)%2)*42;x<256;x+=84){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+43);c.stroke();}}});
  put(B.MeshBuilder.CreateGround('city ground',{width:60,height:60},scene),0,0,0,turf);
  for(const s of streets)ground('wafer avenue',s.x,s.z,s.w,s.d,road);
  for(let z=-26;z<=27;z+=4){if(Math.abs(z-5)<5)continue;ground('avenue stripe',0,z,.15,1.8,cream,.039);}
@@ -80,7 +81,11 @@ root.XCandyCity=function(B,scene){const C=B.Color3,all=[],casters=[],backdrop=[]
  for(let i=0;i<6;i++){const a=i*Math.PI/3;const b=cyl('fountain water arc',Math.cos(a)*1.05,.93,24+Math.sin(a)*.80,.65,.045,.045,cyan);b.rotation.z=Math.cos(a)*.58;b.rotation.x=-Math.sin(a)*.58;}
  for(const b of benches){volume('bench seat',{...b,top:b.top-.08},mat('#d6a16e'));box('bench cushion',b.x,b.top-.04,b.z,b.w,.08,b.d,cream);box('bench back',b.x,1.0,b.z+.27,b.w,.38,.08,mat('#b47b5e'));}
  for(const t of lamps){volume('streetlight post',t,mat('#725477'));for(let j=0;j<4;j++)cyl('streetlight candy band',t.x,.4+j*.48,t.z,.13,.40,.40,cream);sphere('streetlight globe',t.x,2.69,t.z,.60,mat('#fff4c7',true),true);cyl('lamp base',t.x,.10,t.z,.2,.55,.36,dark);}
- for(const t of trees){cyl('city candy trunk',t.x,1.25,t.z,2.5,.62,.62,cream,true,10);for(let i=0;i<4;i++)cyl('tree stripe',t.x,.35+i*.52,t.z,.15,.65,.65,pink);sphere('city gummy crown',t.x,3.15,t.z,2.6,pink,true);sphere('tree crown accent',t.x+.64,3.28,t.z,.85,mat('#f9a9cf'));}
+ for(const t of trees){cyl('city tree trunk',t.x,1.25,t.z,2.5,.62,.48,mat('#9b8068'),true,10);for(let j=0;j<5;j++){const a=j*2.4,leaf=sphere('layered city foliage',t.x+Math.cos(a)*.68,3.05+Math.sin(j*1.9)*.32,t.z+Math.sin(a)*.65,1.7+j%2*.28,mat(['#77b18f','#8bbf9b','#629f82'][j%3]),true);leaf.scaling.set(1,.80+j%3*.12,.95);}}
+ // Planted borders, stones and small blooms give the town a softer transition into the island.
+ for(const k of [-1,1])for(let j=0;j<7;j++){const x=k*28,z=-24+j*8;ground('city planted border',x,z,1.5,3.1,mat('#8e9b72'),.036);for(let i=0;i<3;i++){const xx=x+Math.sin(i*2.4)*.4,zz=z+(i-1)*.7;const shrub=sphere('city shrub',xx,.30,zz,.66,mat(['#719d77','#84af86','#96b58a'][i]));shrub.scaling.set(1,.65,1.2);sphere('city flower',xx,.51,zz,.15,[pink,gold,glass][i]);}}
+ for(const sh of plans){for(const k of [-1,1]){const x=sh.x+k*(sh.w/2-.25),z=sh.z+sh.d/2-.22;box('shop stone base',x,.16,z,.38,.32,.42,mat('#b6a38d'));}for(let j=0;j<4;j++){const x=sh.x+(j-1.5)*1.6;box('roof terrace edging',x,sh.height+.29,sh.z+sh.d/2-.16,1.35,.08,.20,mat('#b4a696'));}}
+
  // Low garden beds are painted ground, with tiny decorative sprouts away from routes and loot.
  for(const x of [-10.6,10.6])for(const z of [-24,24]){ground('garden soil',x,z,3.0,1.8,mat('#98755d'),.032);for(let j=0;j<5;j++){const xx=x+(j-2)*.52;const zz=z+(j%2?.28:-.28);cyl('garden stem',xx,.15,zz,.25,.09,.09,mint);sphere('candy flower',xx,.34,zz,.26,[pink,gold,cyan][j%3]);}}
  // Two-part mountains with matching radius at the seam, no overlapping frosting.
