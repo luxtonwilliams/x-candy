@@ -1,0 +1,2 @@
+X Candy V1.0.9 – Citrus CPU & Glide
+Upload the four game files to the existing V1.0.8 repository root. The supplied model has been baked into cpu-art.js; no extra GLB upload needed. Original player model and saved progress unchanged. CPU arrivals use the same movement.step glide logic as the player, at normal forward speed and 2.1 units/sec maximum downward speed. Wings are cosmetic and fold at landing. No new combat behavior. Original model had no animation clips; poses are procedural. Actual graphics and FPS need browser testing.
