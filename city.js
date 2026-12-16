@@ -23,7 +23,7 @@ const layout={streets,shops,plans,boxes,fountain,trees,lamps,benches,cafeTables}
 if(typeof module!=='undefined'&&module.exports){module.exports=layout;return;}
 root.XCandyCity=function(B,scene){const C=B.Color3,all=[],casters=[],backdrop=[];const mats={};
  function mat(hex,glow=false){const key=hex+glow;if(mats[key])return mats[key];const m=new B.StandardMaterial('city '+key,scene);m.diffuseColor=C.FromHexString(hex);m.specularColor=new C(.08,.08,.08);if(glow)m.emissiveColor=m.diffuseColor.scale(.55);return mats[key]=m;}
- const cream=mat('#fff1dc'),icing=mat('#fffaff'),dark=mat('#51406c'),glass=mat('#75c9dc'),pink=mat('#ee85b5'),gold=mat('#f9ce75'),cyan=mat('#65e5ef',true),mint=mat('#83c9aa'),white=mat('#ffffff');
+ const cream=mat('#fff1dc'),icing=mat('#fffaff'),dark=mat('#51406c'),glass=mat('#75c9dc'),pink=mat('#ee85b5'),gold=mat('#f9ce75'),cyan=mat('#65e5ef',true),mint=mat('#89b95d'),white=mat('#ffffff');
  function put(m,x,y,z,material,cast=false){m.position.set(x,y,z);m.material=material;m.isPickable=false;m.receiveShadows=true;all.push(m);if(cast)casters.push(m);return m;}
  function box(name,x,y,z,w,h,d,m,cast=false){return put(B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene),x,y,z,m,cast);}
  function sphere(name,x,y,z,diameter,m,cast=false){return put(B.MeshBuilder.CreateSphere(name,{diameter,segments:8},scene),x,y,z,m,cast);}
@@ -81,7 +81,9 @@ root.XCandyCity=function(B,scene){const C=B.Color3,all=[],casters=[],backdrop=[]
  for(let i=0;i<6;i++){const a=i*Math.PI/3;const b=cyl('fountain water arc',Math.cos(a)*1.05,.93,24+Math.sin(a)*.80,.65,.045,.045,cyan);b.rotation.z=Math.cos(a)*.58;b.rotation.x=-Math.sin(a)*.58;}
  for(const b of benches){volume('bench seat',{...b,top:b.top-.08},mat('#d6a16e'));box('bench cushion',b.x,b.top-.04,b.z,b.w,.08,b.d,cream);box('bench back',b.x,1.0,b.z+.27,b.w,.38,.08,mat('#b47b5e'));}
  for(const t of lamps){volume('streetlight post',t,mat('#725477'));for(let j=0;j<4;j++)cyl('streetlight candy band',t.x,.4+j*.48,t.z,.13,.40,.40,cream);sphere('streetlight globe',t.x,2.69,t.z,.60,mat('#fff4c7',true),true);cyl('lamp base',t.x,.10,t.z,.2,.55,.36,dark);}
- for(const t of trees){cyl('city tree trunk',t.x,1.25,t.z,2.5,.62,.48,mat('#9b8068'),true,10);for(let j=0;j<5;j++){const a=j*2.4,leaf=sphere('layered city foliage',t.x+Math.cos(a)*.68,3.05+Math.sin(j*1.9)*.32,t.z+Math.sin(a)*.65,1.7+j%2*.28,mat(['#77b18f','#8bbf9b','#629f82'][j%3]),true);leaf.scaling.set(1,.80+j%3*.12,.95);}}
+ const art={sphere:(n,x,y,z,d,m)=>sphere(n,x,y,z,d,m,false),cylinder:(n,x,y,z,h,bot,top,m,k)=>cyl(n,x,y,z,h,bot,top,m,false,k),tube:(n,pts,r,m)=>put(B.MeshBuilder.CreateTube(n,{path:pts.map(p=>new B.Vector3(...p)),radius:r,tessellation:5,cap:B.Mesh.CAP_ALL},scene),0,0,0,m),mat:hex=>mat(hex)};
+ for(let i=0;i<trees.length;i++){const t=trees[i];cyl('city tree trunk',t.x,1.25,t.z,2.5,.62,.48,mat('#87452f'),true,10);window.XCandyEnvironment.crown(art,t.x,.55,t.z,2.5,['cotton','lollipop','sprinkle','gumdrop'][i],i,.85);}
+
  // Planted borders, stones and small blooms give the town a softer transition into the island.
  for(const k of [-1,1])for(let j=0;j<7;j++){const x=k*28,z=-24+j*8;ground('city planted border',x,z,1.5,3.1,mat('#8e9b72'),.036);for(let i=0;i<3;i++){const xx=x+Math.sin(i*2.4)*.4,zz=z+(i-1)*.7;const shrub=sphere('city shrub',xx,.30,zz,.66,mat(['#719d77','#84af86','#96b58a'][i]));shrub.scaling.set(1,.65,1.2);sphere('city flower',xx,.51,zz,.15,[pink,gold,glass][i]);}}
  for(const sh of plans){for(const k of [-1,1]){const x=sh.x+k*(sh.w/2-.25),z=sh.z+sh.d/2-.22;box('shop stone base',x,.16,z,.38,.32,.42,mat('#b6a38d'));}for(let j=0;j<4;j++){const x=sh.x+(j-1.5)*1.6;box('roof terrace edging',x,sh.height+.29,sh.z+sh.d/2-.16,1.35,.08,.20,mat('#b4a696'));}}
