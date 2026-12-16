@@ -6,7 +6,8 @@ root.XCandyRacer=function(B,scene,avatar,legacy,onReady){
  let ready=false,groups=new Map(),current=null,appearance={},imported=[],mats=new Map(),failed=false,handNode=null,handBone=null,handMesh=null,propAnchor=null;
  const paletteMap={Dragonfruit:'hood',Raspberry:'berry',Lagoon:'cyan','Tidal seam':'hair',Midnight:'pants',Vanilla:'cream',Porcelain:'skin'};
  function apply(s){appearance=s||{};if(!ready)return;for(const [m,base] of mats){const hex=appearance.palette?.[paletteMap[m.name]];m.albedoColor=hex?B.Color3.FromHexString(hex).toLinearSpace():base.clone();}}
- function select(name){const next=groups.get(name)||groups.get('Idle');if(!next||next===current)return; if(current)current.stop();current=next;next.start(!root.XCandyPlayerMotionV3.oneShots.has(name),1,next.from,next.to);}
+ const locomotion=new Set(['V3_Walk_Loop','V3_Run_Loop','V3_Sprint_Loop']);
+ function select(name){const next=groups.get(name)||groups.get('Idle');if(!next||next===current)return;let phase=null;if(current&&locomotion.has(current.name)&&locomotion.has(next.name)){const f=current.animatables?.[0]?.masterFrame,range=current.to-current.from;if(Number.isFinite(f)&&range>0)phase=((f-current.from)/range%1+1)%1;}if(current)current.stop();current=next;next.start(!root.XCandyPlayerMotionV3.oneShots.has(name),1,next.from,next.to);if(phase!==null&&next.goToFrame)next.goToFrame(next.from+phase*(next.to-next.from));}
  async function load(){try{
    if(!B.SceneLoader?.ImportMeshAsync)throw Error('glTF loader unavailable');
    const result=await B.SceneLoader.ImportMeshAsync('', './','x-racer-animations-v24.glb',scene);

@@ -11,7 +11,7 @@
  // Snapshot only static Training Grounds scenery; keep the avatar and its shadow in both districts.
  const belongsToAvatar=m=>{for(let a=m;a;a=a.parent)if(a===world.avatar)return true;return false;};
  const trainingScenery=scene.meshes.filter(m=>m!==world.contact&&!belongsToAvatar(m));
- const sugarFX=window.XCandySugarFX(B,scene);let exitTime=0,exitSpot=null,wasAlive=true,previousPreview="";
+ const sugarFX=window.XCandySugarFX(B,scene,world.avatar);let exitTime=0,exitSpot=null,wasAlive=true,previousPreview="";
  const trainingBoxes=world.boxes.slice(),trainingCasters=world.meshes.slice(),avatarCasters=trainingCasters.filter(belongsToAvatar);
  const city=window.XCandyCity(B,scene);let inCity=false,inIsland=false;let island=null,aerial=false;const seen=new Set();let discoveryTime=0;
  let training=null,candy=null,map=null,overlay=null,expedition=null,contest=null,royale=null,selectedMode='royale';let p=motion.player(),yaw=0,pitch=.40,active=false,high=false,shadow=null,phase=0,queued=false,lastHud=0,moveBlend=0,land=0,idle=0;

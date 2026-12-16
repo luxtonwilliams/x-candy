@@ -14,7 +14,7 @@
    if(p.swimming||p.grinding){wasGrounded=!!p.grounded;wasGlide=false;airTime=landTime=sprintTime=0;return p.grinding?'V3_Candy_Grind_Loop':p.moving?'V3_Swim_Loop':'V3_Idle_Loop';}
    if(!p.grounded){if(wasGrounded){airTime=0;landTime=0;}else airTime+=dt;const starting=!wasGlide&&p.vy>0&&airTime<.40;wasGrounded=false;return starting?'V3_Jump_Start':'V3_Airborne_Loop';}
    if(!wasGrounded&&!wasGlide)landTime=.40;wasGrounded=true;wasGlide=false;airTime=0;
-   if(landTime>0){landTime=Math.max(0,landTime-dt);if(!p.sprinting)return 'V3_Land';}
+   if(landTime>0){landTime=Math.max(0,landTime-dt);if(!p.moving&&!p.sprinting)return 'V3_Land';}
    sprintTime=p.sprinting?sprintTime+dt:0;
    return !p.moving?'V3_Idle_Loop':p.sprinting?(sprintTime<.24?'V3_Run_Loop':'V3_Sprint_Loop'):'V3_Walk_Loop';
   }return {step,reset};
