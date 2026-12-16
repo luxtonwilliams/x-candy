@@ -7,7 +7,21 @@ function library(B,scene){if(cache.has(scene))return cache.get(scene);const mat=
 const wingMat=new B.StandardMaterial('Citrus glide wings',scene);wingMat.diffuseColor=B.Color3.FromHexString('#e774c4');wingMat.emissiveColor=B.Color3.FromHexString('#472748');const pieces={};for(const [k,d] of Object.entries(DATA)){const m=new B.Mesh('Citrus shared '+k,scene),v=new B.VertexData();v.positions=new Float32Array(bytes(d.p).buffer);v.normals=new Float32Array(bytes(d.n).buffer);v.colors=Float32Array.from(bytes(d.c),x=>x/255);v.indices=new Uint16Array(bytes(d.i).buffer);v.applyToMesh(m);m.material=mat;m.isPickable=false;m.setEnabled(false);pieces[k]=m;}const wing=B.MeshBuilder.CreateSphere('Citrus shared glide wing',{diameter:1,segments:8},scene);wing.material=wingMat;wing.isPickable=false;wing.setEnabled(false);const a={pieces,wing};cache.set(scene,a);return a;}
 function robot(B,scene,parent,withToy=true,style='gumblast'){const lib=library(B,scene),holder=new B.TransformNode('Citrus CPU character',scene);holder.parent=parent;const parts={};const attach=(k,parentKey)=>{const owner=parentKey?parts[parentKey]:holder,m=lib.pieces[k].clone('Citrus '+k,owner);m.parent=owner;const p=DATA[k].pivot,q=parentKey?DATA[parentKey].pivot:[0,0,0];m.position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);m.isPickable=false;m.setEnabled(true);parts[k]=m;};attach('core');for(const k of ['R','L']){attach('arm'+k);attach('fore'+k,'arm'+k);attach('leg'+k);attach('shin'+k,'leg'+k);}let prop=null;if(withToy&&root.XCandyAlphaArt?.toy){prop=root.XCandyAlphaArt.toy(B,scene,parts.foreL,style);prop.position.set(.01,-.22,.025);prop.scaling.set(.8,.8,.8);}
 const wings=root.XCandySugarwing?[root.XCandySugarwing.make(B,scene,holder,'cpu')]:[-1,1].map(side=>{const m=lib.wing.clone('Citrus glider '+side,holder);m.parent=holder;m.position.set(side*.76,2.45,-.18);m.scaling.set(1.66,.22,.92);m.rotation.z=side*.16;m.setEnabled(false);return m;});
-let blend=0;function walk(t,gesture,gliding=false,dt=.04){blend+=(Number(gliding)-blend)*Math.min(1,dt*14);const g=blend,w=1-g,s=Math.sin(t)*.38;holder.rotation.x=.23*g;parts.armR.rotation.x=s*.65*w-.24*g;parts.armL.rotation.x=(gesture??(-s*.65))*w-.24*g;parts.armR.rotation.z=-1.05*g;parts.armL.rotation.z=1.05*g;parts.foreR.rotation.x=-.20*g;parts.foreL.rotation.x=-.20*g;parts.legR.rotation.x=s*w+.14*g;parts.legL.rotation.x=-s*w-.12*g;parts.shinR.rotation.x=.30*g;parts.shinL.rotation.x=.24*g;for(const wing of wings)wing.setEnabled(gliding);prop?.setEnabled(!gliding);}
+const glideMotion=root.XCandyGlideMotion.create(),baseWings=wings.map(w=>w.scaling.clone());let wasAnimated=false;
+function walk(t,gesture,gliding=false,dt=.04){
+ if(t===0&&!gliding)glideMotion.reset();
+ const visual=glideMotion.step(gliding,!gliding,dt),a=visual.angles,s=Math.sin(t)*.38;
+ const air=!!visual.clip,transition=air||wasAnimated,blend=transition?1-Math.exp(-dt*14):1;
+ const set=(part,axis,value)=>{part.rotation[axis]+=(value-part.rotation[axis])*blend;};
+ holder.rotation.x+=(0-holder.rotation.x)*blend;holder.position.y+=(visual.bob*.35-holder.position.y)*blend;
+ set(parts.armR,'x',air?0:s*.65);set(parts.armL,'x',air?0:(gesture??(-s*.65)));
+ set(parts.armR,'z',air?a.shoulder_R:0);set(parts.armL,'z',air?a.shoulder_L:0);
+ set(parts.foreR,'x',air?a.elbow_R:0);set(parts.foreL,'x',air?a.elbow_L:0);
+ set(parts.legR,'x',air?a.hip_R:s);set(parts.legL,'x',air?a.hip_L:-s);
+ set(parts.shinR,'x',air?a.knee_R:0);set(parts.shinL,'x',air?a.knee_L:0);
+ for(let i=0;i<wings.length;i++){const wing=wings[i],scale=visual.scale;wing.scaling.copyFrom(baseWings[i]);wing.scaling.scaleInPlace(Math.max(.001,scale));wing.setEnabled(scale>.005);}
+ prop?.setEnabled(!gliding);wasAnimated=air;
+}
 return{holder,walk};}
 root.XCandyCPUArt={robot};
 })(globalThis);
