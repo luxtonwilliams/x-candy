@@ -1,0 +1,2 @@
+X Candy V1.0.10 - Sugarwing Gliders
+Install over V1.0.9. Upload index.html, main.js, cpu-art.js and sugarwing-art.js to the repository root. The original GLB geometry is embedded in sugarwing-art.js; no separate GLB upload needed. Player and CPU descent physics are unchanged. Both gliders deploy with existing glide state and hide on landing. Hard refresh after deployment. Standalone orange GLB is optional and is not required for the game. Real Babylon rendering and FPS still require playtesting.
