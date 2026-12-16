@@ -19,34 +19,10 @@ window.XCandyWorld=function(B,scene){
  const paths=[cube('path south',0,.012,-10,5,.024,26,path,false,false),cube('path north',0,.012,15,5,.024,16,path,false,false),cube('cross path',0,.012,5,44,.024,4,path,false,false)];for(const m of paths)m.receiveShadows=true;
  // Flat wafer path borders and colorful inlays. No new collision surfaces.
  for(let i=-20;i<=20;i+=4){if(Math.abs(i-5)<3.4)continue;for(const s of [-1,1]){cube('wafer edge',s*2.36,.029,i,.15,.025,2.5,cream,false,false);if(Math.abs(i-5)>3)cube('path inlay',s*1.35,.031,i,.25,.02,.25,i%8===0?pink:cyan,false,false);}}
- // Sugar Platform: shared baked art, with the original collision geometry and height.
- function platformTexture(name,w,h,paint){const t=new B.DynamicTexture(name,{width:w,height:h},scene,true);const c=t.getContext();paint(c,w,h);t.update();return t;}
- function rounded(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}
- function fillRound(c,x,y,w,h,r,color){rounded(c,x,y,w,h,r);c.fillStyle=color;c.fill();}
- const candyTop=platformTexture('sugar platform top',512,512,(c,w,h)=>{
-  const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#ff9ddd');g.addColorStop(.45,'#f64cab');g.addColorStop(1,'#c91e73');c.fillStyle=g;c.fillRect(0,0,w,h);
-  fillRound(c,27,27,458,458,27,'#c52c84');
-  for(let j=0;j<5;j++)for(let i=0;i<5;i++){const x=33+i*89,y=33+j*89;const tile=c.createLinearGradient(x,y,x,y+84);tile.addColorStop(0,'#ff8ace');tile.addColorStop(1,'#e93392');fillRound(c,x,y,83,83,9,tile);c.strokeStyle='#ffaddc';c.lineWidth=2;rounded(c,x+2,y+2,79,79,8);c.stroke();}
-  c.strokeStyle='#ffdbf0';c.lineWidth=5;rounded(c,10,10,492,492,36);c.stroke();
-  c.lineCap='round';c.strokeStyle='#fff8fd';c.lineWidth=35;c.beginPath();c.moveTo(182,182);c.lineTo(330,330);c.moveTo(330,182);c.lineTo(182,330);c.stroke();
-  const colors=['#21bce9','#ffd054','#bc73ee','#f7f2dc','#ff6a6d'];
-  for(let k=0;k<44;k++){const edge=k%4,u=43+(k*97%426),v=12+(k*11%13);const x=edge===0?u:edge===1?512-v:edge===2?u:v,y=edge===0?v:edge===1?u:edge===2?512-v:u;c.save();c.translate(x,y);c.rotate((k*1.73)%Math.PI);fillRound(c,-10,-4,20,8,4,colors[k%colors.length]);c.restore();}
- });
- const candySide=platformTexture('sugar platform sides',512,256,(c,w,h)=>{
-  const chocolate=c.createLinearGradient(0,0,0,h);chocolate.addColorStop(0,'#a95b45');chocolate.addColorStop(.6,'#693020');chocolate.addColorStop(1,'#3e1d26');c.fillStyle=chocolate;c.fillRect(0,0,w,h);
-  for(let i=0;i<7;i++){c.strokeStyle='rgba(255,190,139,.13)';c.lineWidth=2;c.beginPath();c.moveTo(0,88+i*13);c.lineTo(w,88+i*13);c.stroke();}
-  const icing=c.createLinearGradient(0,0,0,105);icing.addColorStop(0,'#ffb1e4');icing.addColorStop(.45,'#ff68c2');icing.addColorStop(1,'#d83b91');c.fillStyle=icing;c.beginPath();c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w,47);for(let k=16;k>=0;k--){const x=k*32;c.quadraticCurveTo(x+16,40+(k%3)*17,x,48+(k%4===1?39:0));}c.closePath();c.fill();
-  const colors=['#26c6ed','#ffdc55','#ab6bea','#ff7a80'];for(let k=0;k<14;k++){c.save();c.translate(12+k*38,15+k%3*8);c.rotate(k*1.7);fillRound(c,-8,-4,16,8,4,colors[k%4]);c.restore();}
-  fillRound(c,146,127,220,52,22,'#301e35');fillRound(c,159,137,194,32,15,'#197d9f');fillRound(c,169,145,174,16,8,'#80f5ff');
-  fillRound(c,12,214,488,18,9,'#df459a');fillRound(c,19,216,474,5,2,'#ffb4e0');
- });
- const candyGlow=platformTexture('sugar platform light mask',512,256,(c,w,h)=>{c.fillStyle='#000000';c.fillRect(0,0,w,h);fillRound(c,159,137,194,32,15,'#075e8a');fillRound(c,169,145,174,16,8,'#48d9ef');});
- const sugarTop=mat('sugar platform frosting','#ffffff',.26);sugarTop.diffuseTexture=candyTop;
- const sugarSide=mat('sugar platform chocolate','#ffffff',.18);sugarSide.diffuseTexture=candySide;sugarSide.emissiveTexture=candyGlow;sugarSide.emissiveColor=C.FromHexString('#ffffff');
- for(const [x,z,w,h,d] of [[-7,0,3,.65,3],[-7,5,3,1.15,3],[-7,10,3,1.65,3],[8,3,4,1,3],[8,9,4,1.5,4],[0,16,5,.7,3],[13,-6,4,2.3,3],[-14,-6,3,2,4]]){
-  const b=cube('candy block',x,h/2,z,w,h,d,sugarSide,true);b.receiveShadows=true;
-  // The top art is a separate horizontal surface, just above the original box.
-  const top=put(B.MeshBuilder.CreateGround('sugar platform X frosting',{width:w, height:d},scene),x,h+.002,z,sugarTop,false);top.receiveShadows=true;top.isPickable=false;
+ // Original platforms, same geometry and collision boxes.
+ for(const [x,z,w,h,d,m] of [[-7,0,3,.65,3,pink],[-7,5,3,1.15,3,purple],[-7,10,3,1.65,3,cyan],[8,3,4,1,3,choc],[8,9,4,1.5,4,gold],[0,16,5,.7,3,purple],[13,-6,4,2.3,3,choc],[-14,-6,3,2,4,pink]]){
+  const b=cube('candy block',x,h/2,z,w,h,d,m,true);b.receiveShadows=true;const icingH=.07;b.scaling.y=(h-icingH)/h;b.position.y=(h-icingH)/2;const icing=cube('icing',x,h-icingH/2,z,w+.04,icingH,d+.04,cream);icing.receiveShadows=true;
+  for(let j=-1;j<=1;j++){cube('icing stripe',x+j*w/4,h*.63,z-d/2-.012,w*.12,h*.15,.025,j===0?white:cream,false,false);}
  }
  // Original tree positions/trunk collision; improved candy crowns and wafer rings.
  for(let i=0;i<22;i++){const a=i*2.39996,r=19+(i%4)*1.5,x=Math.cos(a)*r,z=Math.sin(a)*r;const h=2.4+(i%3)*.35;const m=[pink,cyan,purple,gold,green][i%5];cyl('candy trunk',x,h/2,z,h,.62,cream,8);boxes.push({x,z,w:.62,d:.62,bottom:0,top:h});
