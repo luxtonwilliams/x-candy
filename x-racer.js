@@ -2,35 +2,35 @@
 (function(root){'use strict';
 root.XCandyRacer=function(B,scene,avatar,legacy,onReady){
  const holder=new B.TransformNode('X-Racer visual holder',scene);holder.parent=avatar;
- const glideMotion=root.XCandyGlideMotion.create();let glideVisual={clip:null,scale:0,bob:0};
+ const glideMotion=root.XCandyGlideMotion.create(), playerMotion=root.XCandyPlayerMotionV3.create();let glideVisual={clip:null,scale:0,bob:0};
  let ready=false,groups=new Map(),current=null,appearance={},imported=[],mats=new Map(),failed=false,handNode=null,handBone=null,handMesh=null,propAnchor=null;
  const paletteMap={Dragonfruit:'hood',Raspberry:'berry',Lagoon:'cyan','Tidal seam':'hair',Midnight:'pants',Vanilla:'cream',Porcelain:'skin'};
  function apply(s){appearance=s||{};if(!ready)return;for(const [m,base] of mats){const hex=appearance.palette?.[paletteMap[m.name]];m.albedoColor=hex?B.Color3.FromHexString(hex).toLinearSpace():base.clone();}}
- function select(name){const next=groups.get(name)||groups.get('Idle');if(!next||next===current)return; if(current)current.stop();current=next;next.start(!['Jump','Glider_Deploy','Glider_Land','Victory'].includes(name),1,next.from,next.to);}
+ function select(name){const next=groups.get(name)||groups.get('Idle');if(!next||next===current)return; if(current)current.stop();current=next;next.start(!root.XCandyPlayerMotionV3.oneShots.has(name),1,next.from,next.to);}
  async function load(){try{
    if(!B.SceneLoader?.ImportMeshAsync)throw Error('glTF loader unavailable');
-   const result=await B.SceneLoader.ImportMeshAsync('', './','x-racer-animations-v22.glb',scene);
+   const result=await B.SceneLoader.ImportMeshAsync('', './','x-racer-animations-v23.glb',scene);
    const nodes=[...result.meshes,...(result.transformNodes||[])];
    for(const n of nodes)if(!n.parent)n.parent=holder;
    imported=result.meshes.filter(m=>m.getTotalVertices()>0);
    handNode=nodes.find(n=>n.name==='Hand.R')||null;propAnchor=nodes.find(n=>n.name==='CandyPod')||null;if(!propAnchor&&handNode){propAnchor=new B.TransformNode('Candy accessory anchor',scene);propAnchor.parent=handNode;propAnchor.position.y=.072;}handBone=(result.skeletons||[]).flatMap(s=>s.bones||[]).find(b=>b.name==='Hand.R')||null;handMesh=imported.find(m=>m.skeleton)||null;
    groups=new Map(result.animationGroups.map(g=>[g.name,g]));
    if(!imported.length||!['Idle','Walk','Run','Jump'].every(n=>groups.has(n)))throw Error('Incomplete X-Racer model');
-   for(const g of groups.values()){g.stop();for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=.15;}}
+   for(const g of groups.values()){g.stop();for(const ta of g.targetedAnimations){ta.animation.enableBlending=true;ta.animation.blendingSpeed=.12;}}
    for(const m of imported){m.isPickable=false;m.receiveShadows=true;const materials=m.material?.subMaterials||[m.material];for(const mat of materials)if(mat?.albedoColor&&!mats.has(mat))mats.set(mat,mat.albedoColor.clone());}
-   ready=true;apply(appearance);select('Idle');for(const m of legacy)m.isVisible=false;onReady?.();
+   ready=true;apply(appearance);select('V3_Idle_Loop');for(const m of legacy)m.isVisible=false;onReady?.();
   }catch(e){failed=true;ready=false;holder.setEnabled(false);for(const g of groups.values())g.stop();for(const m of legacy)m.isVisible=true;console.warn('X-Racer unavailable; using original Candy Bot.',e);}}
- function update(p,playing,dt,celebrating=false){
-   const swim=playing&&p.swimming,glide=playing&&p.gliding,move=playing&&p.moving;
+ function update(p,playing,dt,celebrating=false,preview='',riding=false){
+   const swim=playing&&p.swimming,glide=playing&&p.gliding&&!riding,move=playing&&p.moving;
    glideVisual=glideMotion.step(!!glide,!!(playing&&p.grounded),dt);
    if(!ready)return;
-   const base=swim?(move?'Walk':'Idle'):playing&&!p.grounded?'Jump':move?(p.sprinting?'Run':'Walk'):'Idle';
-   const name=glideVisual.clip&&groups.has(glideVisual.clip)?glideVisual.clip:(!playing&&celebrating&&groups.has('Victory')?'Victory':base);
+   const name=playerMotion.step(p,playing,dt,glideVisual.clip,celebrating,preview,riding);
    select(name);
-   const lean=swim?(move?.88:.12):0,y=swim&&move?.53:glideVisual.bob*.35,mix=1-Math.exp(-dt*10);
+   // Swim clip contains its own torso movement; do not apply the old duplicate lean.
+   const lean=swim&&!move?.12:0,y=swim&&move?.30:glideVisual.bob*.35,mix=1-Math.exp(-dt*10);
    holder.rotation.x+=(lean-holder.rotation.x)*mix;holder.position.y+=(y-holder.position.y)*mix;
  }
- function resetMotion(){glideMotion.reset();glideVisual={clip:null,scale:0,bob:0};}
+ function resetMotion(){glideMotion.reset();playerMotion.reset();glideVisual={clip:null,scale:0,bob:0};if(ready)select('V3_Idle_Loop');}
  function handPosition(){if(!ready)return null;try{if(handNode){handNode.computeWorldMatrix?.(true);return handNode.getAbsolutePosition().clone();}if(handBone&&handMesh)return handBone.getAbsolutePosition(handMesh);}catch(e){}return null;}
  return {load,apply,update,resetMotion,glideVisual:()=>glideVisual,handPosition,cosmeticAnchor:()=>ready?propAnchor:null,meshes:()=>ready?imported:[],ready:()=>ready,failed:()=>failed};
 };
