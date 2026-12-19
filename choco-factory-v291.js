@@ -50,17 +50,37 @@
    block('chocolate factory base',X,.012,Z,18*S,.024,14*S,cream,fallback);
    const transit=new B.TransformNode('decorative conveyor candies',scene);transit.parent=master;transit.setEnabled(false);
    const pieces=Array.from({length:7},(_,i)=>{const p=point(0,-5+i*.8);const m=block('moving decorative chocolate',p.x,1.43*S+Y,p.z,.26*S,.22*S,.38*S,candy,transit);return m;});
+   // V2.9.3: lightweight production gallery details.
+   const decor=new B.TransformNode('Factory production details',scene);decor.parent=master;decor.setEnabled(false);
+   const brass=mat('factory brass','#d9a35a'),dark=mat('machine steel','#36404a'),white=mat('warm lamp','#ffe1a1'),stripe=mat('floor safety stripe','#e5b34b'),green=mat('status green','#63e9a4');
+   white.emissiveColor=B.Color3.FromHexString('#ffd18a');green.emissiveColor=B.Color3.FromHexString('#39bc75');
+   function detail(name,x,y,z,w,h,d,m){const p=point(x,z);return block(name,p.x,y*S+Y,p.z,w*S,h*S,d*S,m,decor);}
+   const lamps=[];
+   for(const z of [-4,2,5]){for(const x of [-4,1.8]){detail('ceiling lamp mount',x,6.55,z,1.25,.12,.48,dark);detail('warm ceiling panel',x,6.45,z,1.12,.12,.36,white);}}
+   for(const z of [-3,3]){detail('annex ceiling lamp',6,4.55,z,1.3,.12,.45,white);}
+   for(const [x,z,y] of [[-3,-1,4.8],[6,0,3.7]]){const p=point(x,z);const l=new B.PointLight('warm factory light',new B.Vector3(p.x,y*S+Y,p.z),scene);l.parent=master;l.diffuse=B.Color3.FromHexString('#ffe0b4');l.intensity=.65;l.range=13;l.setEnabled(false);lamps.push(l);}
+   const rotors=[];
+   for(const z of [-4.7,-2.2]){const p=point(-6,z);const pivot=new B.TransformNode('mixing motor rotor',scene);pivot.parent=decor;pivot.position.set(p.x,2.67*S+Y,p.z);block('rotating mixer crossbar',0,0,0,1.25*S,.14*S,.18*S,brass,pivot);block('rotating mixer crossbar',0,0,0,.18*S,.14*S,1.25*S,brass,pivot);rotors.push(pivot);}
+   const rollers=[];
+   for(let i=0;i<9;i++){const p=point(0,-5+i*.65);const r=B.MeshBuilder.CreateCylinder('conveyor roller',{height:1.35*S,diameter:.16*S,tessellation:10},scene);r.parent=decor;r.position.set(p.x,1.34*S+Y,p.z);r.rotation.z=Math.PI/2;r.material=dark;r.isPickable=false;rollers.push(r);}
+   for(const x of [-1.1,1.1])for(let i=0;i<12;i++)detail('floor lane marking',x,.34,-5.5+i*.55,.09,.015,.28,stripe);
+   const indicators=[];
+   for(const z of [-4.7,-2.2]){detail('machine control panel',-5.2,1.9,z,.12,.45,.55,dark);indicators.push(detail('machine status lamp',-5.12,2.02,z,.09,.12,.12,green));}
+   for(const x of [-7,-5,-3,-1,1]){detail('rear wall copper pipe',x,3.7,-6.48,.12,.12,.12,brass);}
+   detail('rear wall copper manifold',-3,3.7,-6.48,8,.13,.13,brass);
+   let clock=0;
    let enabled=false,loading=false,loaded=false,failed=false,phase=0;
-   function sync(){master.setEnabled(enabled);fallback.setEnabled(enabled&&!loaded);model.setEnabled(enabled&&loaded);transit.setEnabled(false);}
+   function sync(){master.setEnabled(enabled);fallback.setEnabled(enabled&&!loaded);model.setEnabled(enabled&&loaded);transit.setEnabled(false);decor.setEnabled(false);for(const l of lamps)l.setEnabled(false);}
    async function load(){if(loaded||loading||failed)return;loading=true;try{
      const r=await B.SceneLoader.ImportMeshAsync('', './','xcandy-choco-factory-v292.glb',scene);
      const all=[...new Set([...r.meshes,...(r.transformNodes||[])])];for(const n of all)if(!n.parent)n.parent=model;
      const visible=r.meshes.filter(m=>m.getTotalVertices()>0);if(!visible.length)throw Error('Empty factory GLB');
      for(const m of visible){m.isPickable=false;m.receiveShadows=true;}
+     for(const l of lamps)l.includedOnlyMeshes=[...visible,...decor.getChildMeshes(),...transit.getChildMeshes()];
      loaded=true;
    }catch(e){failed=true;console.warn('Choco Factory model unavailable; landmark fallback used.',e);}finally{loading=false;sync();}}
    function setEnabled(on){enabled=!!on;sync();if(enabled)load();}
-   function animate(dt,p){const on=enabled&&loaded&&near(p.x,p.z,75);transit.setEnabled(on);if(!on)return;phase=(phase+dt*.85)%5.6;for(let i=0;i<pieces.length;i++){const q=point(0,-5.0+(phase+i*.8)%5.6);pieces[i].position.x=q.x;pieces[i].position.z=q.z;}}
+   function animate(dt,p){const on=enabled&&loaded&&near(p.x,p.z,75);transit.setEnabled(on);decor.setEnabled(on);for(const l of lamps)l.setEnabled(on);if(!on)return;clock+=Math.min(dt,.1);for(const r of rotors)r.rotation.y=clock*1.8;for(const r of rollers)r.rotation.x=clock*3;for(let i=0;i<indicators.length;i++)indicators[i].setEnabled(Math.sin(clock*3+i)>-.65);phase=(phase+dt*.85)%5.6;for(let i=0;i<pieces.length;i++){const q=point(0,-5.0+(phase+i*.8)%5.6);pieces[i].position.x=q.x;pieces[i].position.z=q.z;}}
    sync();return {setEnabled,animate,status:()=>failed?'fallback':loaded?'ready':loading?'loading':'waiting',loaded:()=>loaded,layout};
  };
 })(globalThis);
