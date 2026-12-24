@@ -1,0 +1,29 @@
+#help .v3-nav{justify-content:flex-start;overflow:auto;scrollbar-width:thin}
+#help .xc-profile-title{color:#91e7d8;font-size:11px;margin:5px 0 0}
+#help .xc-progress-summary{background:#25213d;border:1px solid #51466b;border-radius:11px;padding:11px;display:grid;gap:7px;margin-bottom:12px}
+#help .xc-progress-summary strong{color:#ffe0a6;font-size:14px}
+#help .xc-progress-summary small{font-size:11px;color:#c6c1d7}
+#help .xc-progress-summary progress,#help .xc-row-meter{appearance:none;width:100%;height:7px;background:#433c58;border:0;border-radius:10px;overflow:hidden;accent-color:#70e9d6}
+#help progress::-webkit-progress-bar{background:#433c58}
+#help progress::-webkit-progress-value{background:#70e9d6;border-radius:10px}
+#help progress::-moz-progress-bar{background:#70e9d6;border-radius:10px}
+#help .xc-progress-list{display:grid;gap:7px}
+#help .xc-progress-row{display:flex;align-items:center;gap:9px;border:1px solid #463b59;background:#28223b;border-radius:10px;padding:10px;min-width:0}
+#help .xc-progress-row.ready{border-color:#e8b972;background:#392c39}
+#help .xc-progress-row.unlocked{border-color:#589c8f;background:#25353d}
+#help .xc-reward-icon{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:9px;background:#403650;font-size:21px}
+#help .xc-progress-copy{display:grid;min-width:0;flex:1;gap:4px}
+#help .xc-progress-copy strong{color:#fff;font-size:13px;overflow-wrap:anywhere}
+#help .xc-progress-copy small{color:#c2bbd2;font-size:10px;line-height:1.3}
+#help .xc-progress-copy .xc-rarity{color:#ffd28c;font-weight:700}
+#help .xc-claim{padding:6px 8px;flex:none;color:#211d30;background:#ffd28c;border:1px solid #ffc66e;border-radius:7px;font-size:11px;font-weight:750}
+#help .xc-claim:disabled{background:#423a55;color:#bcb5ce;border-color:#544967}
+#help .xc-select-label{display:block;color:#ddd5ed;font-size:11px;margin:12px 0 6px}
+#help #xcAchievementFilter,#help #xcPlayerTitle{width:100%;margin-bottom:10px}
+#help #xcPassNotice{color:#70e9d6!important;min-height:1.3em}
+#xcAchievementToast{position:fixed;z-index:50;right:16px;top:74px;max-width:min(340px,calc(100vw - 32px));padding:13px 17px;border:1px solid #e7bf76;border-radius:12px;background:#241d3c;color:white;box-shadow:0 14px 36px #140d2d88;font:13px system-ui;pointer-events:none}
+#xcAchievementToast[hidden]{display:none!important}
+#xcAchievementToast small,#xcAchievementToast strong,#xcAchievementToast span{display:block}
+#xcAchievementToast small{color:#ffd28c;font-size:10px;font-weight:bold;letter-spacing:.07em}
+#xcAchievementToast strong{font-size:17px;margin:4px 0}
+#xcAchievementToast span{color:#c3d9e6;font-size:12px}
