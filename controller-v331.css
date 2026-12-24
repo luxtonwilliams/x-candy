@@ -1,0 +1,15 @@
+#help .xc-controller-settings{border:1px solid #48415e;border-radius:10px;background:#25213a;padding:12px;margin:14px 0}
+#help .xc-controller-settings h2{font-size:15px;margin:0 0 8px;color:#f5eaff}
+#help .xc-controller-settings label{font-size:12px;color:#d5cbe6;display:block;line-height:1.4;margin:9px 0 4px}
+#help .xc-controller-settings input[type=range]{width:100%;accent-color:#70e9d6}
+#help #controllerStatus{font-weight:700;color:#9ce8dc;margin:6px 0}
+#help #controllerTest{font-size:11px;color:#c5b9d9;overflow-wrap:anywhere}
+#help .xc-controller-quick{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px;color:#d3c9e5;margin:10px 0 0}
+#help .xc-controller-quick b{color:#ffc987}
+#controllerHud[hidden],#controllerPanel[hidden]{display:none!important}
+#controllerHud{color:#96f3dc;font-size:11px;line-height:1.45;display:block;margin-top:5px}
+#controllerPanel{max-width:420px}
+#controllerPanel button{display:block;width:100%;margin-top:10px;padding:10px}
+body.controller-input button:focus,body.controller-input select:focus,body.controller-input input:focus{outline:3px solid #70e9d6!important;outline-offset:2px}
+
+#controllerArming{font-size:12px;color:#ffd28c;margin:8px 0}#controllerCalibration{padding:10px;background:#322644;border-radius:8px;margin:8px 0}#controllerCalibration[hidden]{display:none!important}#controllerTest{white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
